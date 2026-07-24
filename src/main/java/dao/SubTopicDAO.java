@@ -322,9 +322,16 @@ public class SubTopicDAO {
 					st.setDifficulty(rs.getString("difficulty"));
 					st.setEstimatedMinutes(rs.getInt("estimated_minutes"));
 					st.setCompleted(rs.getBoolean("completed"));
+					st.setWeight(rs.getInt("weight"));
+
+					// ADD THESE
+					st.setAiNotes(rs.getString("ai_notes"));
+					st.setAiLearning(rs.getString("ai_learning"));
+					st.setAiKeywords(rs.getString("ai_keywords"));
 
 					list.add(st);
 				}
+
 			}
 
 		} catch (Exception e) {
@@ -332,7 +339,6 @@ public class SubTopicDAO {
 		}
 
 		return list;
-
 	}
 
 	public List<SubTopic> getDeletedSubTopicsByUser(int userId) {

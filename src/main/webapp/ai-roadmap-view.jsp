@@ -15,6 +15,7 @@ int totalTopics = 0;
 int totalSubtopics = 0;
 int totalMinutes = 0;
 int totalCompleted = 0;
+int generatedLessons = 0;
 
 for (Subject subject : roadmap.getSubjects()) {
 	totalTopics += subject.getTopics().size();
@@ -24,10 +25,13 @@ for (Subject subject : roadmap.getSubjects()) {
 	totalMinutes += sub.getEstimatedMinutes();
 	if (sub.isCompleted())
 		totalCompleted++;
+	if (sub.getAiLearning() != null && !sub.getAiLearning().trim().isEmpty())
+		generatedLessons++;
 		}
 	}
 }
 int overallPct = totalSubtopics > 0 ? Math.round(100f * totalCompleted / totalSubtopics) : 0;
+boolean allLessonsGenerated = totalSubtopics > 0 && generatedLessons == totalSubtopics;
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -201,9 +205,25 @@ int overallPct = totalSubtopics > 0 ? Math.round(100f * totalCompleted / totalSu
 					<i class="ti ti-calendar-week"></i> Daily Tasks
 				</button>
 
+				<%
+				if (!allLessonsGenerated) {
+				%>
 				<button class="btn btn-sm" id="generateLearningBtn"
 					onclick="generateAILearning()">
 					<i class="ti ti-sparkles"></i> Generate All Lessons
+				</button>
+				<%
+				}
+				%>
+
+				<button class="btn btn-sm" id="downloadPdfBtn"
+					data-all-generated="<%=allLessonsGenerated%>"
+					data-generated="<%=generatedLessons%>"
+					data-total="<%=totalSubtopics%>"
+					data-roadmap-id="<%=roadmap.getId()%>"
+					onclick="handleDownloadPdfClick(this)">
+					<i class="ti ti-file-download"></i> Download Roadmap PDF
+					(<%=generatedLessons%>/<%=totalSubtopics%>)
 				</button>
 
 				<button class="btn btn-sm" id="customizeBtn"
@@ -694,6 +714,38 @@ int overallPct = totalSubtopics > 0 ? Math.round(100f * totalCompleted / totalSu
 
 		</div>
 	</div>
+
+	<!-- ============ Roadmap PDF Readiness Modal ============ -->
+	<div class="ai-gen-overlay" id="pdfReadyModal" style="display: none">
+		<div class="ai-gen-modal" id="pdfReadyModalBox">
+
+			<div class="ai-gen-header">
+				<span class="ai-gen-badge error"><i class="ti ti-file-alert"></i>
+					Roadmap PDF</span>
+				<h3>Roadmap PDF</h3>
+				<p id="pdfReadyBody">
+					Only <span id="pdfReadyGenerated">0</span> of
+					<span id="pdfReadyTotal">0</span> lessons have been generated.
+				</p>
+			</div>
+
+			<p style="margin: 0 0 4px; font-size: 13px; color: var(--text-muted, #7a7267); line-height: 1.5;">
+				The roadmap PDF includes every lesson in the roadmap. Please generate
+				the remaining lessons before downloading.
+			</p>
+
+			<div style="display: flex; gap: 10px; margin-top: 18px;">
+				<button type="button" class="btn btn-primary" id="pdfReadyGenerateBtn"
+					onclick="handleGenerateRemainingFromModal()" style="flex: 1;">
+					<i class="ti ti-sparkles"></i> Generate Remaining Lessons
+				</button>
+				<button type="button" class="btn" onclick="closePdfReadyModal()">
+					Cancel
+				</button>
+			</div>
+
+		</div>
+	</div>
 	</main>
 	</div>
 	<%-- /layout --%>
@@ -1085,6 +1137,43 @@ function toggleLesson(
 		});
 
 	}
+
+/* ══════════════════════════════════════════
+   ROADMAP PDF READINESS CHECK
+   ══════════════════════════════════════════ */
+
+function handleDownloadPdfClick(btn) {
+    var allGenerated = btn.getAttribute("data-all-generated") === "true";
+    var roadmapId = btn.getAttribute("data-roadmap-id");
+
+    if (allGenerated) {
+        // Future endpoint — not implemented yet.
+        window.location.href = "downloadRoadmapPDF?roadmapId=" + roadmapId;
+        return;
+    }
+
+    openPdfReadyModal(btn);
+}
+
+function openPdfReadyModal(btn) {
+    var generated = btn.getAttribute("data-generated");
+    var total = btn.getAttribute("data-total");
+
+    document.getElementById("pdfReadyGenerated").innerText = generated;
+    document.getElementById("pdfReadyTotal").innerText = total;
+
+    document.getElementById("pdfReadyModal").style.display = "flex";
+}
+
+function closePdfReadyModal() {
+    document.getElementById("pdfReadyModal").style.display = "none";
+}
+
+function handleGenerateRemainingFromModal() {
+    closePdfReadyModal();
+    // Reuse the existing AI generation flow — no new endpoint or backend logic.
+    generateAILearning();
+}
 </script>
 	<script src="js/loading.js"></script>
 	<div id="loadingContainer"></div>
@@ -1103,8 +1192,10 @@ let aiGenPollTimer = null;
 
 function generateAILearning() {
     const btn = document.getElementById("generateLearningBtn");
-    btn.disabled = true;
-    btn.innerHTML = "Starting...";
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "Starting...";
+    }
 
     fetch("generateLearningJob", {
         method: "POST",
@@ -1121,8 +1212,10 @@ function generateAILearning() {
     })
     .catch(() => alert("Server error while starting AI generation."))
     .finally(() => {
-        btn.innerHTML = '<i class="ti ti-sparkles"></i> Generate AI Learning';
-        btn.disabled = false;
+        if (btn) {
+            btn.innerHTML = '<i class="ti ti-sparkles"></i> Generate AI Learning';
+            btn.disabled = false;
+        }
     });
 }
 
