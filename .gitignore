@@ -1,19 +1,64 @@
-# compiled files
-#/build/
-/target/
+# ==========================
+# Maven Build
+# ==========================
+target/
+
+# ==========================
+# Java Compiled Files
+# ==========================
 *.class
-
-# eclipse files
-.classpath
-.project
-.settings/
-
-# exported app
+*.jar
 *.war
+*.ear
 
-# logs
+# ==========================
+# Eclipse
+# ==========================
+.project
+.classpath
+.settings/
+.metadata/
+
+# ==========================
+# IntelliJ IDEA
+# ==========================
+.idea/
+*.iml
+
+# ==========================
+# VS Code
+# ==========================
+.vscode/
+
+# ==========================
+# Logs
+# ==========================
 *.log
+logs/
 
-# OS files
+# ==========================
+# OS Files
+# ==========================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ==========================
+# Temporary Files
+# ==========================
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# ==========================
+# Environment Files
+# ==========================
+.env
+.env.*
+
+# ==========================
+# Playwright
+# ==========================
+playwright-report/
+test-results/
