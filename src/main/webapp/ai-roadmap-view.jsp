@@ -699,8 +699,11 @@ boolean allLessonsGenerated = totalSubtopics > 0 && generatedLessons == totalSub
 							id="aiGenTopic">—</span>
 					</div>
 					<div class="ai-gen-row">
-						<span class="label">Done</span><span class="value" id="aiGenCount">0
+						<span class="label">Queued</span>—<span class="value" id="aiGenCount">0
 							/ 0</span>
+					</div>
+					<div class="ai-gen-row" style="font-weight:bold">
+					<span class="label">Done</span>— <%=generatedLessons%>/<%=totalSubtopics%>
 					</div>
 				</div>
 			</div>
