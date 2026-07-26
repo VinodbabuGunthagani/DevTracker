@@ -35,8 +35,8 @@ public class LearningPromptBuilder {
 				OUTPUT RULES
 				====================================================
 
-				Return ONLY an HTML fragment.
-
+				Return ONLY an HTML fragment strictly.
+				
 				Do NOT include:
 
 				<html>
@@ -148,7 +148,9 @@ public class LearningPromptBuilder {
 				...
 
 				</code></pre>
-
+				 try to generate the code within a specific area horizontally if more space required to add comments horizontally 
+				 then go to other line rather than continuing on the same line cause this content is later used to generate pdf in which the code
+				 looks broken if the code and comment is brought to next line cause there is no space 
 				Long diagrams and wide content should also be horizontally scrollable.
 
 				Before returning the HTML verify that no element can break the layout.

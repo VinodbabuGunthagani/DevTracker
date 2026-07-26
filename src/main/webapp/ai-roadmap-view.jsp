@@ -666,7 +666,7 @@ boolean allLessonsGenerated = totalSubtopics > 0 && generatedLessons == totalSub
 			<div class="ai-gen-header">
 				<span class="ai-gen-badge" id="aiGenBadge"><span
 					class="ai-gen-pulse"></span>Generating</span>
-				<h3 id="aiGenTitle">Building your AI lessons</h3>
+				<h3 id="aiGenTitle">Building your lessons</h3>
 				<p id="aiGenSubtitle">Starting up the AI worker...</p>
 			</div>
 
