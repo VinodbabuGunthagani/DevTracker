@@ -34,9 +34,9 @@ RUN apt-get update && apt-get install -y \
     libnspr4 \
     libnss3 \
     libdbus-1-3 \
-    libatk1.0-0 \
-    libatk-bridge2.0-0 \
-    libatspi2.0-0 \
+    libatk1.0-0t64 \
+    libatk-bridge2.0-0t64 \
+    libatspi2.0-0t64 \
     libx11-6 \
     libxcomposite1 \
     libxdamage1 \
@@ -46,7 +46,7 @@ RUN apt-get update && apt-get install -y \
     libgbm1 \
     libxcb1 \
     libxkbcommon0 \
-    libasound2 \
+    libasound2t64 \
     fonts-liberation \
     ca-certificates \
     wget \
