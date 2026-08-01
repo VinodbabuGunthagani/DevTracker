@@ -6,30 +6,25 @@ import com.microsoft.playwright.*;
 
 public class PlaywrightPDFService {
 
-    public byte[] generatePdf(String html) {
+	public byte[] generatePdf(String html) {
 
-        try (Playwright playwright = Playwright.create()) {
+		try (Playwright playwright = Playwright.create()) {
 
-            Browser browser = playwright.chromium().launch(
-                    new BrowserType.LaunchOptions()
-                            .setHeadless(true));
+			Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
 
-            Page page = browser.newPage();
+			Page page = browser.newPage();
 
-            page.setContent(html);
+			page.setContent(html);
 
-            byte[] pdf = page.pdf(
-                    new Page.PdfOptions()
-                            .setFormat("A4")
-                            .setPrintBackground(true));
+			byte[] pdf = page.pdf(new Page.PdfOptions().setFormat("A4").setPrintBackground(true));
 
-            browser.close();
+			browser.close();
 
-            return pdf;
+			return pdf;
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Failed to generate PDF".getBytes(StandardCharsets.UTF_8);
-        }
-    }
+		} catch (Exception e) {
+			e.printStackTrace();
+			return "Failed to generate PDF".getBytes(StandardCharsets.UTF_8);
+		}
+	}
 }

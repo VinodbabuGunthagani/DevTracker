@@ -1,6 +1,8 @@
 package controller;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -36,10 +38,15 @@ public class PlaywrightTestServlet extends HttpServlet {
 
         byte[] pdf = pdfService.generatePdf(html);
 
+        String fileName = URLEncoder.encode(
+                subTopic.getName(),
+                StandardCharsets.UTF_8)
+                .replace("+", "%20");
+
         response.setContentType("application/pdf");
         response.setHeader(
-                "Content-Disposition",
-                "attachment; filename=\"lesson.pdf\"");
+            "Content-Disposition",
+            "attachment; filename*=UTF-8''" + fileName + ".pdf");
 
         response.getOutputStream().write(pdf);
     }

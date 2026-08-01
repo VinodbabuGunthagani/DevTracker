@@ -62,3 +62,6 @@ desktop.ini
 # ==========================
 playwright-report/
 test-results/
+ms-playwright/
+.playwright/
+.cache/ms-playwright/

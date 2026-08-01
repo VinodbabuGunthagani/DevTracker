@@ -5,13 +5,12 @@
 </head>
 <body>
 
-    <h2>Playwright PDF Test</h2>
+<h2>Playwright PDF Test</h2>
 
-    <form action="playwrightTest" method="post">
-        <button type="submit">
-            Generate Test PDF
-        </button>
-    </form>
+<form action="playwrightTest" method="get">
+    <input type="number" name="subtopicId" required>
+    <button type="submit">Submit</button>
+</form>
 
 </body>
 </html>

@@ -424,29 +424,39 @@ async function downloadPDF(subtopicId, btn) {
 
     try {
 
-        const response = await fetch(
-            "downloadLessonPDF?subtopicId=" + subtopicId
-        );
+    	const response = await fetch(
+    		    "playwrightTest?subtopicId=" + subtopicId
+    		);
 
-        if (!response.ok) {
-            throw new Error("Failed to generate PDF");
-        }
+    		if (!response.ok) {
+    		    throw new Error("Failed to generate PDF");
+    		}
 
-        const blob = await response.blob();
+    		// Get filename from servlet response
+    		const disposition = response.headers.get("Content-Disposition");
 
-        const url = window.URL.createObjectURL(blob);
+    		let fileName = "Lesson.pdf";
 
-        const a = document.createElement("a");
-        a.href = url;
+    		if (disposition) {
+    		    const match = disposition.match(/filename\*=UTF-8''(.+)/);
+    		    if (match) {
+    		        fileName = decodeURIComponent(match[1]);
+    		    }
+    		}
 
-        // Optional filename
-        a.download = "Lesson.pdf";
+    		const blob = await response.blob();
 
-        document.body.appendChild(a);
-        a.click();
+    		const url = window.URL.createObjectURL(blob);
 
-        a.remove();
-        window.URL.revokeObjectURL(url);
+    		const a = document.createElement("a");
+    		a.href = url;
+    		a.download = fileName;
+
+    		document.body.appendChild(a);
+    		a.click();
+
+    		a.remove();
+    		window.URL.revokeObjectURL(url);
 
     } catch (e) {
 
