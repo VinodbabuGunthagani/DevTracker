@@ -553,4 +553,61 @@ public class SubTopicDAO {
 
 	}
 
+	public List<SubTopic> getRoadmapLessons(int roadmapId) {
+
+		List<SubTopic> list = new ArrayList<>();
+
+		String sql = """
+				SELECT
+				    st.*,
+				    s.name AS subject_name,
+				    t.name AS topic_name
+				FROM sub_topics st
+				JOIN topics t
+				    ON st.topic_id = t.id
+				JOIN subjects s
+				    ON t.subject_id = s.id
+				WHERE s.roadmap_id = ?
+				AND st.is_deleted = false
+				ORDER BY
+				    s.id,
+				    t.id,
+				    st.weight DESC
+				""";
+
+		try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setInt(1, roadmapId);
+
+			try (ResultSet rs = ps.executeQuery()) {
+
+				while (rs.next()) {
+
+					SubTopic st = new SubTopic();
+
+					st.setId(rs.getInt("id"));
+					st.setTopicId(rs.getInt("topic_id"));
+					st.setName(rs.getString("name"));
+					st.setCompleted(rs.getBoolean("completed"));
+					st.setDifficulty(rs.getString("difficulty"));
+					st.setEstimatedMinutes(rs.getInt("estimated_minutes"));
+					st.setWeight(rs.getInt("weight"));
+
+					st.setAiNotes(rs.getString("ai_notes"));
+					st.setAiLearning(rs.getString("ai_learning"));
+					st.setAiKeywords(rs.getString("ai_keywords"));
+
+					st.setSubjectName(rs.getString("subject_name"));
+					st.setTopicName(rs.getString("topic_name"));
+
+					list.add(st);
+				}
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return list;
+	}
 }

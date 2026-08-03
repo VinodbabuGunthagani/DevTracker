@@ -1,16 +1,14 @@
 /* ==========================================================
    DevTracker PDF Theme
-   Optimized for OpenHTMLToPDF
+   Optimized for OpenHTMLToPDF (Flying Saucer engine)
    ========================================================== */
-
 
 /* ==========================================================
    PAGE
    ========================================================== */
 
 @page {
-    size: A4;
-    margin: 15mm 10mm 15mm 10mm;
+    size: A3;
 
     @bottom-center {
         content: "Page " counter(page);
@@ -32,60 +30,58 @@ body {
     text-align: justify;
 }
 
-
 /* ==========================================================
    HEADINGS
+   Kept together with the content that follows them.
    ========================================================== */
+
+h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+}
+
+h1 + *, h2 + *, h3 + *, h4 + *, h5 + *, h6 + * {
+    page-break-before: avoid;
+}
 
 h1 {
     color: #1E3A8A;
-    font-family: "Noto Sans JP", Arial, sans-serif;
     font-size: 22pt;
     border-bottom: 3px solid #2563EB;
     padding-bottom: 10px;
     margin-top: 0;
     margin-bottom: 24px;
-    page-break-after: avoid;
 }
 
 h2 {
     color: #2563EB;
-    font-family: "Noto Sans JP", Arial, sans-serif;
     font-size: 16pt;
     margin-top: 30px;
     margin-bottom: 12px;
-    page-break-after: avoid;
 }
 
 h3 {
     color: #374151;
-    font-family: "Noto Sans JP", Arial, sans-serif;
     font-size: 13pt;
     margin-top: 22px;
     margin-bottom: 10px;
-    page-break-after: avoid;
 }
 
 h4 {
     color: #4B5563;
-    font-family: "Noto Sans JP", Arial, sans-serif;
     font-size: 11pt;
     margin-top: 18px;
     margin-bottom: 8px;
-    page-break-after: avoid;
 }
-
 
 /* ==========================================================
    PARAGRAPHS
+   Note: orphans/widows are not implemented by OpenHTMLToPDF
+   and were removed — they had no effect.
    ========================================================== */
 
 p {
     margin-bottom: 6px;
-    orphans: 3;
-    widows: 3;
 }
-
 
 /* ==========================================================
    LINKS
@@ -96,52 +92,54 @@ a {
     text-decoration: none;
 }
 
-
 /* ==========================================================
    INLINE CODE
    ========================================================== */
 
 code {
-	font-weight:bold;
-    color: #7aa4ff;
-     padding: 2px 5px;
+    font-weight: bold;
+    color: #B45309;
+    background: #F3F4F6;
+    padding: 2px 5px;
     border-radius: 3px;
     font-family: Consolas, monospace;
     font-size: 95%;
 }
 
-
 /* ==========================================================
    CODE BLOCKS
+   Allowed to span pages (long snippets are common in lessons).
    ========================================================== */
 
 pre {
-    padding: 20px;
+    background: #1F2937;
+    color: #E5E7EB;
+    padding: 14px 16px;
     margin: 22px 0;
-    border-radius: 10px;
+    border-radius: 8px;
     font-family: Consolas, monospace;
     font-size: 8pt;
     line-height: 1.6;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
-
-    /* Prevent page breaks */
-    page-break-inside: avoid;
-    break-inside: avoid;
-
-    /* Keep with surrounding content */
-    page-break-before: auto;
-    page-break-after: avoid;
+    word-wrap: break-word;
+    page-break-inside: auto;
 }
+
 pre code {
     padding: 0;
     background: none;
+    color: inherit;
+    font-weight: normal;
     font-size: inherit;
     font-family: inherit;
 }
 
 /* ==========================================================
    TABLES
+   thead repeats automatically on OpenHTMLToPDF when a table
+   spans multiple pages, as long as table-layout allows it to
+   break (page-break-inside must stay "auto" on <table>, and
+   only individual rows are protected with "avoid").
    ========================================================== */
 
 table {
@@ -150,7 +148,7 @@ table {
     margin: 20px auto;
     table-layout: auto;
     border-collapse: collapse;
-    page-break-inside: avoid;
+    page-break-inside: auto;
     font-size: 9pt;
 }
 
@@ -158,12 +156,15 @@ thead {
     display: table-header-group;
 }
 
+tfoot {
+    display: table-footer-group;
+}
+
 th {
-   background: #8291c1;
-       color: white;
+    background: #8291c1;
+    color: white;
     padding: 9px;
     text-align: left;
-    font-family: "Noto Sans JP", Arial, sans-serif;
     font-size: 10pt;
     word-break: break-word;
     overflow-wrap: break-word;
@@ -185,13 +186,11 @@ tbody tr:nth-child(even) {
     background: #F8FAFC;
 }
 
-
 /* ==========================================================
    LISTS
    ========================================================== */
 
-ul,
-ol {
+ul, ol {
     margin: 12px 0;
     padding-left: 24px;
 }
@@ -201,7 +200,6 @@ li {
     line-height: 1.6;
     page-break-inside: avoid;
 }
-
 
 /* ==========================================================
    BLOCKQUOTE
@@ -217,7 +215,6 @@ blockquote {
     page-break-inside: avoid;
 }
 
-
 /* ==========================================================
    HORIZONTAL RULE
    ========================================================== */
@@ -228,7 +225,6 @@ hr {
     margin: 26px 0;
 }
 
-
 /* ==========================================================
    IMAGES
    ========================================================== */
@@ -236,100 +232,77 @@ hr {
 img {
     display: block;
     max-width: 100%;
+    height: auto;
     margin: 20px auto;
     border: 1px solid #DDDDDD;
     border-radius: 4px;
-}
-
-
-/* ==========================================================
-   GENERIC CALLOUT
-   ========================================================== */
-
-.callout {
-    background: #F8FAFC;
-    border-left: 5px solid #2563EB;
-    border-radius: 6px;
-    padding: 14px 18px;
-    margin: 18px 0;
     page-break-inside: avoid;
 }
 
-
 /* ==========================================================
-   NOTE
+   CALLOUT BOXES
+   One consolidated rule set — all boxes that should never be
+   split across a page break.
    ========================================================== */
 
+.callout,
+.note,
+.warning,
+.success,
+.tip,
+.summary,
+.important,
+.practice-block,
+.quick-revision {
+    page-break-inside: avoid;
+    border-radius: 6px;
+    margin: 18px 0;
+    padding: 14px 18px;
+}
+
+.callout,
 .note {
     background: #EFF6FF;
     border-left: 5px solid #2563EB;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
 }
-
-
-/* ==========================================================
-   WARNING
-   ========================================================== */
 
 .warning {
     background: #FFF7ED;
     border-left: 5px solid #F59E0B;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
 }
-
-
-/* ==========================================================
-   SUCCESS
-   ========================================================== */
 
 .success {
     background: #ECFDF5;
     border-left: 5px solid #10B981;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
 }
 
+.tip {
+    background: #F0FDFA;
+    border-left: 5px solid #14B8A6;
+}
 
-/* ==========================================================
-   PRACTICE
-   ========================================================== */
+.summary,
+.important {
+    background: #FEF2F2;
+    border-left: 5px solid #EF4444;
+}
 
 .practice-block {
     background: #F8FFF9;
-    border-left: 5px solid #16A34A;
     border: 1px solid #D7F3DD;
-    border-radius: 6px;
-    padding: 16px 18px;
-    margin: 22px 0;
-    page-break-inside: avoid;
+    border-left: 5px solid #16A34A;
 }
-
-
-/* ==========================================================
-   QUICK REVISION
-   ========================================================== */
 
 .quick-revision {
     background: #F3F8FF;
     border: 2px solid #2563EB;
-    border-radius: 8px;
     padding: 18px;
     margin: 30px 0;
-    page-break-inside: avoid;
 }
 
 .quick-revision h2 {
     margin-top: 0;
 }
-
 
 /* ==========================================================
    STRONG
@@ -339,117 +312,27 @@ strong {
     color: #111827;
 }
 
+/* ==========================================================
+   LESSON SECTIONS
+   IMPORTANT: no page-break-inside:avoid here. A <section> in a
+   100-500 page lesson document is routinely taller than one
+   page; forcing it to avoid breaking causes huge blank gaps or
+   overflow. Individual pieces (callouts, tables rows, list
+   items, images) already protect themselves above.
+   ========================================================== */
+
+section {
+    margin-bottom: 24px;
+}
 
 /* ==========================================================
-   PAGE BREAK UTILITY
+   PAGE BREAK UTILITIES
    ========================================================== */
 
 .page-break {
     page-break-before: always;
 }
 
-
-/* ==========================================================
-   AVOID PAGE BREAK
-   ========================================================== */
-
 .no-break {
     page-break-inside: avoid;
-}/* ==========================================================
-   PDF PAGE BREAK CONTROL
-   ========================================================== */
-
-/* Entire lesson sections should stay together when possible */
-section{
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-
-    margin-bottom: 24px;
-}
-
-/* Generic containers generated by AI */
-div{
-    page-break-inside: auto;
-    break-inside: auto;
-}
-
-/* Headings should stay with the next paragraph */
-h1,h2,h3,h4,h5,h6{
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-}
-
-h1 + *,
-h2 + *,
-h3 + *,
-h4 + *,
-h5 + *,
-h6 + *{
-    page-break-before: avoid !important;
-    break-before: avoid !important;
-}
-
-/* Paragraphs */
-p{
-    orphans:3;
-    widows:3;
-}
-
-/* Lists */
-ul,
-ol{
-    page-break-inside: avoid;
-}
-
-li{
-    page-break-inside: avoid;
-}
-
-/* Code blocks may span pages */
-pre{
-    page-break-inside:auto !important;
-    break-inside:auto !important;
-
-    white-space:pre-wrap !important;
-    overflow-wrap:break-word !important;
-    word-break:break-word !important;
-}
-
-/* Tables may span pages */
-table{
-    page-break-inside:auto !important;
-    break-inside:auto !important;
-}
-
-tr{
-    page-break-inside:avoid;
-}
-
-/* Images */
-img{
-    page-break-inside:avoid;
-    break-inside:avoid;
-
-    max-width:100%;
-    height:auto;
-}
-
-/* Existing semantic classes */
-.note,
-.warning,
-.tip,
-.summary,
-.important,
-.success,
-.callout,
-.practice-block,
-.quick-revision{
-    page-break-inside:avoid !important;
-    break-inside:avoid !important;
-}
-
-/* Generic AI containers */
-section > div{
-    page-break-inside:auto;
-    break-inside:avoid;
 }

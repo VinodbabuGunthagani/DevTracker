@@ -344,7 +344,7 @@ public class LearningPromptBuilder {
 
 				Interview / Exam Preparation
 
-				Quick Revision
+				Quick Revision(imp)
 
 				Summary
 

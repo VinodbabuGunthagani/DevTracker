@@ -22,6 +22,10 @@ public class SubTopic {
 
 	private String aiKeywords;
 
+	private String subjectName;
+
+	private String topicName;
+
 	public int getId() {
 		return id;
 	}
@@ -112,5 +116,21 @@ public class SubTopic {
 
 		this.aiKeywords = aiKeywords;
 
+	}
+
+	public String getSubjectName() {
+		return subjectName;
+	}
+
+	public void setSubjectName(String subjectName) {
+		this.subjectName = subjectName;
+	}
+
+	public String getTopicName() {
+		return topicName;
+	}
+
+	public void setTopicName(String topicName) {
+		this.topicName = topicName;
 	}
 }
