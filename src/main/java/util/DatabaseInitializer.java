@@ -23,9 +23,18 @@ public class DatabaseInitializer {
 			Statement st = con.createStatement();
 
 			// USERS
-			st.executeUpdate("CREATE TABLE IF NOT EXISTS users(" + "id INT PRIMARY KEY AUTO_INCREMENT,"
-					+ "name VARCHAR(100) NOT NULL," + "email VARCHAR(100) UNIQUE NOT NULL,"
-					+ "password VARCHAR(100) NOT NULL," + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP" + ")");
+			st.executeUpdate("""
+				    CREATE TABLE IF NOT EXISTS users(
+				        id INT PRIMARY KEY AUTO_INCREMENT,
+				        name VARCHAR(100) NOT NULL,
+				        email VARCHAR(100) UNIQUE NOT NULL,
+				        password VARCHAR(255),
+				        google_id VARCHAR(255) UNIQUE,
+				        auth_provider ENUM('LOCAL','GOOGLE') DEFAULT 'LOCAL',
+				        profile_picture TEXT,
+				        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+				    )
+				""");
 
 			// ROADMAPS
 			st.executeUpdate("CREATE TABLE IF NOT EXISTS roadmaps(" + "id INT PRIMARY KEY AUTO_INCREMENT,"

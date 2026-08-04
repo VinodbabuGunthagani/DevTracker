@@ -39,6 +39,8 @@ public class AuthenticationFilter implements Filter {
                 || path.equals("/register")
                 || path.equals("/login.jsp")
                 || path.equals("/register.jsp")
+                || path.equals("/google-login")
+                || path.equals("/google-callback")
                 || path.startsWith("/css/")
                 || path.startsWith("/js/")
                 || path.startsWith("/images/")

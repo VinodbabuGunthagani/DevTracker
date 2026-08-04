@@ -182,10 +182,7 @@ String email = (String) request.getAttribute("email");
 					onclick="oauthLogin('google')">
 					<i class="ti ti-brand-google"></i> Google
 				</button>
-				<button type="button" class="oauth-btn"
-					onclick="oauthLogin('github')">
-					<i class="ti ti-brand-github"></i> GitHub
-				</button>
+			
 			</div>
 
 			<p class="auth-link">
@@ -217,7 +214,11 @@ String email = (String) request.getAttribute("email");
 	}
 
 	function oauthLogin(provider) {
-		console.log('OAuth login requested:', provider);
+
+	    if (provider === "google") {
+	        window.location.href = "google-login";
+	    }
+
 	}
 	</script>
 
