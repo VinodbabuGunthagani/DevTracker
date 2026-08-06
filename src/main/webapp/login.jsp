@@ -164,7 +164,9 @@ String email = (String) request.getAttribute("email");
 
 				<div class="auth-row">
 					<label class="remember-me"> <input type="checkbox"
-						name="remember"> Remember me
+						name="remember"
+						<%=request.getParameter("remember") != null ? "checked" : ""%>>
+						Remember me
 					</label> <a class="forgot-link" href="forgot-password.jsp">Forgot
 						password?</a>
 				</div>
@@ -182,7 +184,7 @@ String email = (String) request.getAttribute("email");
 					onclick="oauthLogin('google')">
 					<i class="ti ti-brand-google"></i> Google
 				</button>
-			
+
 			</div>
 
 			<p class="auth-link">

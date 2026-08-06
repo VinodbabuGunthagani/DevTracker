@@ -5,7 +5,10 @@ import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
+import java.sql.Timestamp;
 
+import dao.RememberTokenDAO;
+import util.RememberMeUtil;
 import org.mindrot.jbcrypt.BCrypt;
 
 import dao.UserDAO;
@@ -40,6 +43,29 @@ public class LoginServlet extends HttpServlet {
 
 			// 30 minutes of inactivity
 			session.setMaxInactiveInterval(30 * 60);
+
+			// ==========================
+			// Remember Me
+			// ==========================
+			if (request.getParameter("remember") != null) {
+
+				String token = RememberMeUtil.generateToken();
+
+				String tokenHash = RememberMeUtil.hashToken(token);
+
+				Timestamp expires = new Timestamp(System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000));
+
+				RememberTokenDAO rememberDAO = new RememberTokenDAO();
+
+				// Remove old remember tokens
+				rememberDAO.deleteUserTokens(user.getId());
+
+				// Save new one
+				rememberDAO.saveToken(user.getId(), tokenHash, expires);
+
+				// Send cookie
+				RememberMeUtil.createCookie(response, token);
+			}
 
 			response.sendRedirect("dashboard.jsp");
 

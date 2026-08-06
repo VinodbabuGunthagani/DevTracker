@@ -24,18 +24,38 @@ public class DatabaseInitializer {
 
 			// USERS
 			st.executeUpdate("""
-				    CREATE TABLE IF NOT EXISTS users(
-				        id INT PRIMARY KEY AUTO_INCREMENT,
-				        name VARCHAR(100) NOT NULL,
-				        email VARCHAR(100) UNIQUE NOT NULL,
-				        password VARCHAR(255),
-				        google_id VARCHAR(255) UNIQUE,
-				        auth_provider ENUM('LOCAL','GOOGLE') DEFAULT 'LOCAL',
-				        profile_picture TEXT,
-				        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-				    )
-				""");
+					    CREATE TABLE IF NOT EXISTS users(
+					        id INT PRIMARY KEY AUTO_INCREMENT,
+					        name VARCHAR(100) NOT NULL,
+					        email VARCHAR(100) UNIQUE NOT NULL,
+					        password VARCHAR(255),
+					        google_id VARCHAR(255) UNIQUE,
+					        auth_provider ENUM('LOCAL','GOOGLE') DEFAULT 'LOCAL',
+					        profile_picture TEXT,
+					        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+					    )
+					""");
 
+			// REMEMBER TOKENS
+			st.executeUpdate("""
+					    CREATE TABLE IF NOT EXISTS remember_tokens(
+
+					        id INT PRIMARY KEY AUTO_INCREMENT,
+
+					        user_id INT NOT NULL,
+
+					        token_hash VARCHAR(255) NOT NULL,
+
+					        expires_at DATETIME NOT NULL,
+
+					        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+					        FOREIGN KEY(user_id)
+					            REFERENCES users(id)
+					            ON DELETE CASCADE
+
+					    )
+					""");
 			// ROADMAPS
 			st.executeUpdate("CREATE TABLE IF NOT EXISTS roadmaps(" + "id INT PRIMARY KEY AUTO_INCREMENT,"
 					+ "user_id INT," + "title VARCHAR(100)," + "description TEXT," + "start_date DATE,"
