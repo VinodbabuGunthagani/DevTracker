@@ -1,6 +1,12 @@
 package service.pdf;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import model.Roadmap;
 import model.SubTopic;
@@ -9,568 +15,94 @@ public class RoadmapPDFBuilder {
 
 	public String build(Roadmap roadmap, List<SubTopic> lessons) {
 
-		StringBuilder html = new StringBuilder();
+		// ================= pre-compute stats =================
 
-		html.append("""
-				<!DOCTYPE html>
-				<html>
-				<head>
-				    <meta charset="UTF-8">
-				                   <style>
+		Set<String> subjects = new LinkedHashSet<>();
+		Set<String> topicKeys = new LinkedHashSet<>(); // "subject::topic"
 
-<link rel="stylesheet"
-                      href="http://localhost:8080/DevTracker/css/learning.css">
-/* ==========================================================
-   DevTracker PDF Theme
-   Optimized for OpenHTMLToPDF
-   ========================================================== */
+		Map<String, Integer> lessonsPerSubject = new LinkedHashMap<>();
+		Map<String, Integer> topicsPerSubject = new LinkedHashMap<>();
+		Map<String, Integer> lessonsPerTopic = new LinkedHashMap<>();
+		Map<String, Integer> minutesPerTopic = new LinkedHashMap<>();
 
+		int totalMinutes = 0;
 
-/* ==========================================================
-   PAGE
-   ========================================================== */
+		for (SubTopic lesson : lessons) {
 
-@page {
-    size: A4;
-    margin: 15mm 10mm 15mm 10mm;
+			String subject = safe(lesson.getSubjectName());
+			String topic = safe(lesson.getTopicName());
+			String topicKey = subject + "::" + topic;
 
-    @bottom-right {
-        content: counter(page);
-        font-size: 10pt;
-        color: #777777;
-        font-family: "Noto Sans JP", Arial, sans-serif;
-    }
-}
+			subjects.add(subject);
 
-/* ==========================================================
-   BODY
-   ========================================================== */
+			if (topicKeys.add(topicKey)) {
+				topicsPerSubject.merge(subject, 1, Integer::sum);
+			}
 
-body {
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    color: #222;
-    font-size: 10pt;
-    line-height: 1.55;
-    text-align: justify;
-}
+			lessonsPerSubject.merge(subject, 1, Integer::sum);
+			lessonsPerTopic.merge(topicKey, 1, Integer::sum);
 
-
-/* ==========================================================
-   HEADINGS
-   ========================================================== */
-
-h1 {
-    color: #1E3A8A;
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    font-size: 22pt;
-    border-bottom: 3px solid #2563EB;
-    padding-bottom: 10px;
-    margin-top: 0;
-    margin-bottom: 24px;
-    page-break-after: avoid;
-}
-
-h2 {
-    color: #2563EB;
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    font-size: 16pt;
-    margin-top: 30px;
-    margin-bottom: 12px;
-    page-break-after: avoid;
-}
-
-h3 {
-    color: #374151;
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    font-size: 13pt;
-    margin-top: 22px;
-    margin-bottom: 10px;
-    page-break-after: avoid;
-}
-
-h4 {
-    color: #4B5563;
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    font-size: 11pt;
-    margin-top: 18px;
-    margin-bottom: 8px;
-    page-break-after: avoid;
-}
-
-
-/* ==========================================================
-   PARAGRAPHS
-   ========================================================== */
-
-p {
-    margin-bottom: 6px;
-    orphans: 3;
-    widows: 3;
-}
-
-
-/* ==========================================================
-   LINKS
-   ========================================================== */
-
-a {
-    color: #2563EB;
-    text-decoration: none;
-}
-
-
-/* ==========================================================
-   INLINE CODE
-   ========================================================== */
-
-code {
-	font-weight:bold;
-    color: #7aa4ff;
-     padding: 2px 5px;
-    border-radius: 3px;
-    font-family: Consolas, monospace;
-    font-size: 95%;
-}
-
-
-/* ==========================================================
-   CODE BLOCKS
-   ========================================================== */
-
-pre {
-    padding: 20px;
-    margin: 22px 0;
-    border-radius: 10px;
-    font-family: Consolas, monospace;
-    font-size: 8pt;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-
-    /* Prevent page breaks */
-    page-break-inside: avoid;
-    break-inside: avoid;
-
-    /* Keep with surrounding content */
-    page-break-before: auto;
-    page-break-after: avoid;
-}
-pre code {
-    padding: 0;
-    background: none;
-    font-size: inherit;
-    font-family: inherit;
-}
-
-/* ==========================================================
-   TABLES
-   ========================================================== */
-
-table {
-    width: auto;
-    max-width: 100%;
-    margin: 20px auto;
-    table-layout: auto;
-    border-collapse: collapse;
-    page-break-inside: avoid;
-    font-size: 9pt;
-}
-
-thead {
-    display: table-header-group;
-}
-
-th {
-   background: #8291c1;
-       color: white;
-    padding: 9px;
-    text-align: left;
-    font-family: "Noto Sans JP", Arial, sans-serif;
-    font-size: 10pt;
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-td {
-    border: 1px solid #D9D9D9;
-    padding: 7px;
-    vertical-align: top;
-    word-break: break-word;
-    overflow-wrap: break-word;
-}
-
-tr {
-    page-break-inside: avoid;
-}
-
-tbody tr:nth-child(even) {
-    background: #F8FAFC;
-}
-
-
-/* ==========================================================
-   LISTS
-   ========================================================== */
-
-ul,
-ol {
-    margin: 12px 0;
-    padding-left: 24px;
-}
-
-li {
-    margin-bottom: 8px;
-    line-height: 1.6;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   BLOCKQUOTE
-   ========================================================== */
-
-blockquote {
-    border-left: 4px solid #2563EB;
-    background: #F8FAFF;
-    padding: 12px 18px;
-    margin: 20px 0;
-    color: #555;
-    font-style: italic;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   HORIZONTAL RULE
-   ========================================================== */
-
-hr {
-    border: none;
-    border-top: 1px solid #DDDDDD;
-    margin: 26px 0;
-}
-
-
-/* ==========================================================
-   IMAGES
-   ========================================================== */
-
-img {
-    display: block;
-    max-width: 100%;
-    margin: 20px auto;
-    border: 1px solid #DDDDDD;
-    border-radius: 4px;
-}
-
-
-/* ==========================================================
-   GENERIC CALLOUT
-   ========================================================== */
-
-.callout {
-    background: #F8FAFC;
-    border-left: 5px solid #2563EB;
-    border-radius: 6px;
-    padding: 14px 18px;
-    margin: 18px 0;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   NOTE
-   ========================================================== */
-
-.note {
-    background: #EFF6FF;
-    border-left: 5px solid #2563EB;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   WARNING
-   ========================================================== */
-
-.warning {
-    background: #FFF7ED;
-    border-left: 5px solid #F59E0B;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   SUCCESS
-   ========================================================== */
-
-.success {
-    background: #ECFDF5;
-    border-left: 5px solid #10B981;
-    padding: 14px 18px;
-    margin: 18px 0;
-    border-radius: 6px;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   PRACTICE
-   ========================================================== */
-
-.practice-block {
-    background: #F8FFF9;
-    border-left: 5px solid #16A34A;
-    border: 1px solid #D7F3DD;
-    border-radius: 6px;
-    padding: 16px 18px;
-    margin: 22px 0;
-    page-break-inside: avoid;
-}
-
-
-/* ==========================================================
-   QUICK REVISION
-   ========================================================== */
-
-.quick-revision {
-    background: #F3F8FF;
-    border: 2px solid #2563EB;
-    border-radius: 8px;
-    padding: 18px;
-    margin: 30px 0;
-    page-break-inside: avoid;
-}
-
-.quick-revision h2 {
-    margin-top: 0;
-}
-
-
-/* ==========================================================
-   STRONG
-   ========================================================== */
-
-strong {
-    color: #111827;
-}
-
-
-/* ==========================================================
-   PAGE BREAK UTILITY
-   ========================================================== */
-
-.page-break {
-    page-break-before: always;
-}
-
-
-/* ==========================================================
-   AVOID PAGE BREAK
-   ========================================================== */
-
-.no-break {
-    page-break-inside: avoid;
-}/* ==========================================================
-   PDF PAGE BREAK CONTROL
-   ========================================================== */
-
-/* Entire lesson sections should stay together when possible */
-section{
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-
-    margin-bottom: 24px;
-}
-
-/* Generic containers generated by AI */
-div{
-    page-break-inside: auto;
-    break-inside: auto;
-}
-
-/* Headings should stay with the next paragraph */
-h1,h2,h3,h4,h5,h6{
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-}
-
-h1 + *,
-h2 + *,
-h3 + *,
-h4 + *,
-h5 + *,
-h6 + *{
-    page-break-before: avoid !important;
-    break-before: avoid !important;
-}
-
-/* Paragraphs */
-p{
-    orphans:3;
-    widows:3;
-}
-
-/* Lists */
-ul,
-ol{
-    page-break-inside: avoid;
-}
-
-li{
-    page-break-inside: avoid;
-}
-
-/* Code blocks may span pages */
-pre{
-    page-break-inside:auto !important;
-    break-inside:auto !important;
-
-    white-space:pre-wrap !important;
-    overflow-wrap:break-word !important;
-    word-break:break-word !important;
-    background:#f5f7fa;
-    border-left:5px solid #2563EB;
-}
-
-/* Tables may span pages */
-table{
-    page-break-inside:auto !important;
-    break-inside:auto !important;
-}
-
-tr{
-    page-break-inside:avoid;
-}
-
-/* Images */
-img{
-    page-break-inside:avoid;
-    break-inside:avoid;
-
-    max-width:100%;
-    height:auto;
-}
-
-/* Existing semantic classes */
-.note,
-.warning,
-.tip,
-.summary,
-.important,
-.success,
-.callout,
-.practice-block,
-.quick-revision{
-    page-break-inside:avoid !important;
-    break-inside:avoid !important;
-}
-
-/* Generic AI containers */
-section > div{
-    page-break-inside:auto;
-    break-inside:avoid;
-     margin:30px 0;
-    padding:20px;
-}
-</style>
-				</head>
-				<body>
-				""");
-
-		// ============================
-		// Cover Page
-		// ============================
-
-		html.append("""
-				<div class="cover">
-				""");
-
-		html.append("<h1>").append(escape(roadmap.getTitle())).append("</h1>");
-
-		if (roadmap.getDescription() != null && !roadmap.getDescription().isBlank()) {
-
-			html.append("<p>").append(escape(roadmap.getDescription())).append("</p>");
+			int minutes = lesson.getEstimatedMinutes();
+			totalMinutes += minutes;
+			minutesPerTopic.merge(topicKey, minutes, Integer::sum);
 		}
 
-		html.append("""
-				</div>
+		int totalSubjects = subjects.size();
+		int totalTopics = topicKeys.size();
+		int totalLessons = lessons.size();
+		double totalHours = Math.round((totalMinutes / 60.0) * 10) / 10.0;
 
-				<div class="page-break"></div>
-				""");
+		String generatedDate = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, yyyy"));
 
-		// ============================
-		// Table of Contents
-		// ============================
+		// ================= build HTML =================
 
-		html.append("""
-				<div class="toc">
+		StringBuilder html = new StringBuilder();
 
-				<h2>Table of Contents</h2>
-
-				<ul>
-				""");
+		html.append(buildHead());
+		html.append(buildCover(roadmap, totalLessons, totalHours, generatedDate));
+		html.append(buildStatsPage(totalSubjects, totalTopics, totalLessons, totalHours));
+		html.append(buildTOC(lessons));
 
 		String currentSubject = "";
 		String currentTopic = "";
+		int chapterNumber = 0;
+		int lessonNoInTopic = 0;
 
 		for (SubTopic lesson : lessons) {
 
-			if (!lesson.getSubjectName().equals(currentSubject)) {
+			String subject = safe(lesson.getSubjectName());
+			String topic = safe(lesson.getTopicName());
+			String topicKey = subject + "::" + topic;
 
-				currentSubject = lesson.getSubjectName();
+			if (!subject.equals(currentSubject)) {
 
-				html.append("<li><strong>").append(escape(currentSubject)).append("</strong></li>");
-
+				currentSubject = subject;
 				currentTopic = "";
+				chapterNumber++;
+
+				html.append(buildChapterDivider(
+						chapterNumber,
+						subject,
+						topicsPerSubject.getOrDefault(subject, 0),
+						lessonsPerSubject.getOrDefault(subject, 0)));
 			}
 
-			if (!lesson.getTopicName().equals(currentTopic)) {
+			if (!topic.equals(currentTopic)) {
 
-				currentTopic = lesson.getTopicName();
+				currentTopic = topic;
+				lessonNoInTopic = 0;
 
-				html.append("<ul><li>").append(escape(currentTopic)).append("</li></ul>");
-			}
-		}
-
-		html.append("""
-				</ul>
-
-				</div>
-
-				<div class="page-break"></div>
-				""");
-
-		// ============================
-		// Lessons
-		// ============================
-
-		currentSubject = "";
-		currentTopic = "";
-
-		for (SubTopic lesson : lessons) {
-
-			if (!lesson.getSubjectName().equals(currentSubject)) {
-
-				currentSubject = lesson.getSubjectName();
-
-				html.append("<h2>").append(escape(currentSubject)).append("</h2>");
+				html.append(buildTopicCard(
+						subject,
+						topic,
+						lessonsPerTopic.getOrDefault(topicKey, 0),
+						minutesPerTopic.getOrDefault(topicKey, 0)));
 			}
 
-			if (!lesson.getTopicName().equals(currentTopic)) {
+			lessonNoInTopic++;
 
-				currentTopic = lesson.getTopicName();
-
-				html.append("<h3>").append(escape(currentTopic)).append("</h3>");
-			}
-
-			html.append("<h4>").append(escape(lesson.getName())).append("</h4>");
+			html.append("<div class=\"lesson\">");
+			html.append(buildLessonHeader(lessonNoInTopic, lesson));
 
 			if (lesson.getAiLearning() != null && !lesson.getAiLearning().isBlank()) {
 
@@ -578,29 +110,665 @@ section > div{
 
 			} else {
 
-				html.append("""
-						<p><i>Lesson not generated.</i></p>
-						""");
+				html.append("<p><i>Lesson not generated yet.</i></p>");
 			}
 
-			html.append("""
-					<div class="page-break"></div>
-					""");
+			html.append("</div>");
+			html.append("<div class=\"page-break\"></div>");
 		}
 
-		html.append("""
-				</body>
-				</html>
-				""");
+		html.append(buildSummaryPage(totalSubjects, totalTopics, totalLessons, totalHours, generatedDate));
+		html.append("</body></html>");
 
 		return html.toString();
 	}
 
+	// ================= sections =================
+
+	private String buildHead() {
+
+		return """
+				<!DOCTYPE html>
+				<html>
+				<head>
+				<meta charset="UTF-8">
+				<style>
+
+				/* ==========================================================
+				   THEME  (matches learning.jsp / syllabus.css "coffee" theme)
+				   ========================================================== */
+
+				:root {
+				    --bg:            #f7f6f3;
+				    --surface:       #ffffff;
+				    --surface-2:     #fbfaf7;
+				    --border:        #e8e6e0;
+				    --text:          #22201c;
+				    --mute:          #79756c;
+				    --faint:         #a8a399;
+
+				    --accent:        #b8741f;
+				    --accent-fill:   #f0a84e;
+				    --accent-soft:   #fcefdc;
+
+				    --success:       #3f8f62;
+				    --success-soft:  #e7f3ec;
+
+				    --signal:        #3b5fce;
+				    --signal-soft:   #eaeffd;
+
+				    --danger:        #c24a3f;
+				    --danger-soft:   #fbeae7;
+				}
+
+				* { box-sizing: border-box; }
+
+				body {
+				    font-family: "Noto Sans JP", Arial, sans-serif;
+				    color: var(--text);
+				    background: var(--bg);
+				    font-size: 10pt;
+				    line-height: 1.55;
+				    text-align: justify;
+				    margin: 0;
+				}
+
+				/* fixed-position watermark repeats on every printed page */
+				.watermark {
+				    position: fixed;
+				    top: 45%;
+				    left: 0;
+				    right: 0;
+				    text-align: center;
+				    font-size: 60pt;
+				    font-weight: 800;
+				    color: rgba(184, 116, 31, 0.06);
+				    transform: rotate(-30deg);
+				    z-index: -1;
+				    pointer-events: none;
+				}
+
+				/* ==========================================================
+				   HEADINGS
+				   ========================================================== */
+
+				h1 {
+				    color: var(--text);
+				    font-size: 22pt;
+				    border-bottom: 3px solid var(--accent);
+				    padding-bottom: 10px;
+				    margin: 0 0 24px 0;
+				    page-break-after: avoid;
+				}
+
+				h2 {
+				    color: var(--accent);
+				    font-size: 16pt;
+				    margin: 30px 0 12px 0;
+				    page-break-after: avoid;
+				}
+
+				h3 {
+				    color: var(--text);
+				    font-size: 13pt;
+				    margin: 22px 0 10px 0;
+				    page-break-after: avoid;
+				}
+
+				h4 {
+				    color: var(--mute);
+				    font-size: 11pt;
+				    margin: 18px 0 8px 0;
+				    page-break-after: avoid;
+				}
+
+				p { margin-bottom: 6px; orphans: 3; widows: 3; }
+
+				a { color: var(--accent); text-decoration: none; }
+
+				/* ==========================================================
+				   CODE
+				   ========================================================== */
+
+				code {
+				    font-weight: bold;
+				    color: #9a5f16;
+				    background: var(--accent-soft);
+				    padding: 2px 5px;
+				    border-radius: 3px;
+				    font-family: Consolas, monospace;
+				    font-size: 95%;
+				}
+
+				pre {
+				    padding: 20px;
+				    margin: 22px 0;
+				    border-radius: 10px;
+				    background: #2b2620;
+				    color: #f3ede2;
+				    border-left: 5px solid var(--accent);
+				    font-family: Consolas, monospace;
+				    font-size: 8pt;
+				    line-height: 1.6;
+				    white-space: pre-wrap;
+				    overflow-wrap: anywhere;
+				    word-break: break-word;
+				    page-break-inside: auto;
+				    break-inside: auto;
+				}
+
+				pre code { padding: 0; background: none; color: inherit; font-size: inherit; font-family: inherit; }
+
+				/* ==========================================================
+				   TABLES
+				   ========================================================== */
+
+				table {
+				    width: auto;
+				    max-width: 100%;
+				    margin: 20px auto;
+				    border-collapse: collapse;
+				    font-size: 9pt;
+				    page-break-inside: auto;
+				}
+
+				thead { display: table-header-group; }
+
+				th {
+				    background: var(--accent);
+				    color: white;
+				    padding: 9px;
+				    text-align: left;
+				    font-size: 10pt;
+				}
+
+				td {
+				    border: 1px solid var(--border);
+				    padding: 7px;
+				    vertical-align: top;
+				    word-break: break-word;
+				}
+
+				tr { page-break-inside: avoid; }
+
+				tbody tr:nth-child(even) { background: var(--surface-2); }
+
+				/* ==========================================================
+				   LISTS / BLOCKQUOTE / HR / IMG
+				   ========================================================== */
+
+				ul, ol { margin: 12px 0; padding-left: 24px; }
+				li { margin-bottom: 8px; line-height: 1.6; page-break-inside: avoid; }
+
+				blockquote {
+				    border-left: 4px solid var(--accent);
+				    background: var(--accent-soft);
+				    padding: 12px 18px;
+				    margin: 20px 0;
+				    color: var(--mute);
+				    font-style: italic;
+				    page-break-inside: avoid;
+				}
+
+				hr { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+
+				img {
+				    display: block;
+				    max-width: 100%;
+				    margin: 20px auto;
+				    border: 1px solid var(--border);
+				    border-radius: 4px;
+				    page-break-inside: avoid;
+				}
+
+				strong { color: var(--text); }
+
+				/* ==========================================================
+				   CALLOUTS  (matched by the lesson prompt's semantic classes)
+				   ========================================================== */
+
+				.callout, .note, .warning, .success, .practice-block, .quick-revision,
+				.pro-tip, .interview-tip, .remember, .important, .goal {
+				    border-radius: 6px;
+				    padding: 14px 18px;
+				    margin: 18px 0;
+				    page-break-inside: avoid;
+				}
+
+				.callout, .note   { background: var(--signal-soft); border-left: 5px solid var(--signal); }
+				.warning          { background: var(--accent-soft); border-left: 5px solid var(--accent); }
+				.success          { background: var(--success-soft); border-left: 5px solid var(--success); }
+				.practice-block   { background: var(--success-soft); border: 1px solid var(--success); border-left: 5px solid var(--success); }
+				.quick-revision   { background: var(--accent-soft); border: 2px solid var(--accent); padding: 18px; }
+				.quick-revision h2 { margin-top: 0; }
+				.pro-tip          { background: #f4effc; border-left: 5px solid #7c5cbf; }
+				.interview-tip    { background: var(--accent-soft); border-left: 5px solid #8a5a12; }
+				.remember         { background: #eaf6f4; border-left: 5px solid #2f8f80; }
+				.important        { background: var(--danger-soft); border-left: 5px solid var(--danger); }
+				.goal             { background: var(--signal-soft); border-left: 5px solid #4c4fc9; }
+
+				/* ==========================================================
+				   PAGE BREAK UTILITIES
+				   ========================================================== */
+
+				.page-break { page-break-before: always; }
+				.no-break   { page-break-inside: avoid; }
+
+				section { page-break-inside: avoid; break-inside: avoid; margin-bottom: 24px; }
+
+				h1 + *, h2 + *, h3 + *, h4 + * { page-break-before: avoid; break-before: avoid; }
+
+				/* ==========================================================
+				   COVER PAGE
+				   ========================================================== */
+
+				.cover {
+				    height: 250mm;
+				    display: flex;
+				    flex-direction: column;
+				    justify-content: center;
+				    align-items: center;
+				    text-align: center;
+				    color: #fbf3e7;
+				    background: linear-gradient(135deg, #2b1d12 0%, #6b4423 45%, #b8741f 100%);
+				    border-radius: 12px;
+				    padding: 40px;
+				}
+
+				.cover .brand {
+				    font-size: 13pt;
+				    letter-spacing: 5px;
+				    font-weight: 700;
+				    opacity: 0.85;
+				    margin-bottom: 40px;
+				}
+
+				.cover h1 {
+				    color: #fffaf3;
+				    border: none;
+				    font-size: 28pt;
+				    margin: 0 0 16px 0;
+				    padding: 0;
+				}
+
+				.cover .description {
+				    font-size: 11pt;
+				    opacity: 0.92;
+				    max-width: 420px;
+				    text-align: center;
+				}
+
+				.cover .badges { display: flex; gap: 16px; margin-top: 30px; }
+
+				.cover .badge {
+				    background: rgba(255,255,255,0.14);
+				    border: 1px solid rgba(255,255,255,0.3);
+				    border-radius: 8px;
+				    padding: 10px 22px;
+				    font-size: 9pt;
+				    text-align: center;
+				}
+
+				.cover .badge strong { display: block; font-size: 16pt; color: #fffaf3; }
+
+				.cover .generated { margin-top: 50px; font-size: 9pt; opacity: 0.75; }
+
+				/* ==========================================================
+				   STATS PAGE
+				   ========================================================== */
+
+				.stats-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+
+				.stat-card {
+				    flex: 1 1 40%;
+				    background: var(--surface-2);
+				    border: 1px solid var(--border);
+				    border-left: 5px solid var(--accent);
+				    border-radius: 8px;
+				    padding: 22px;
+				    text-align: center;
+				}
+
+				.stat-card .stat-value { font-size: 26pt; font-weight: 700; color: var(--text); }
+
+				.stat-card .stat-label {
+				    font-size: 9pt;
+				    color: var(--mute);
+				    text-transform: uppercase;
+				    letter-spacing: 1px;
+				    margin-top: 4px;
+				}
+
+				/* ==========================================================
+				   TABLE OF CONTENTS  (dotted leaders)
+				   ========================================================== */
+
+				.toc-subject { font-weight: 700; font-size: 12pt; color: var(--text); margin-top: 18px; }
+
+				.toc-topic-row {
+				    display: flex;
+				    align-items: baseline;
+				    margin: 6px 0 6px 20px;
+				}
+
+				.toc-topic-row .label { white-space: nowrap; font-size: 10pt; color: var(--mute); }
+
+				.toc-topic-row .dots {
+				    flex: 1;
+				    border-bottom: 1px dotted var(--faint);
+				    margin: 0 6px;
+				    position: relative;
+				    top: -4px;
+				}
+
+				/* ==========================================================
+				   CHAPTER DIVIDER
+				   ========================================================== */
+
+				.chapter-divider {
+				    height: 250mm;
+				    display: flex;
+				    flex-direction: column;
+				    justify-content: center;
+				    align-items: center;
+				    text-align: center;
+				}
+
+				.chapter-divider .chapter-label {
+				    font-size: 11pt;
+				    letter-spacing: 3px;
+				    color: var(--accent);
+				    text-transform: uppercase;
+				    margin-bottom: 14px;
+				}
+
+				.chapter-divider h1 { border: none; font-size: 28pt; color: var(--text); margin: 0; }
+
+				.chapter-divider .divider-line {
+				    width: 80px;
+				    border: none;
+				    border-top: 3px solid var(--accent);
+				    margin: 24px 0;
+				}
+
+				.chapter-divider .chapter-meta { font-size: 10pt; color: var(--mute); }
+
+				/* ==========================================================
+				   TOPIC CARD
+				   ========================================================== */
+
+				.topic-card {
+				    background: var(--surface-2);
+				    border: 1px solid var(--border);
+				    border-radius: 8px;
+				    padding: 16px 20px;
+				    margin: 20px 0 26px 0;
+				    page-break-inside: avoid;
+				}
+
+				.topic-card .breadcrumb {
+				    font-size: 8.5pt;
+				    color: var(--faint);
+				    text-transform: uppercase;
+				    letter-spacing: 0.5px;
+				    margin-bottom: 4px;
+				}
+
+				.topic-card h3 { margin: 0 0 10px 0; }
+
+				.topic-card .topic-meta { display: flex; gap: 24px; font-size: 9pt; color: var(--mute); }
+
+				/* ==========================================================
+				   LESSON HEADER  (replaces the plain <h4> lesson title)
+				   ========================================================== */
+
+				.lesson-header {
+				    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 70%);
+				    border: 1px solid var(--border);
+				    border-left: 5px solid var(--accent);
+				    border-radius: 8px;
+				    padding: 16px 20px;
+				    margin: 0 0 20px 0;
+				    page-break-inside: avoid;
+				    page-break-after: avoid;
+				}
+
+				.lesson-header .eyebrow {
+				    font-size: 8.5pt;
+				    font-weight: 700;
+				    color: var(--accent);
+				    text-transform: uppercase;
+				    letter-spacing: 1.5px;
+				    margin-bottom: 6px;
+				}
+
+				.lesson-header h4 {
+				    margin: 0 0 10px 0;
+				    color: var(--text);
+				    font-size: 15pt;
+				    font-weight: 700;
+				}
+
+				.lesson-header .lesson-meta { display: flex; gap: 10px; }
+
+				.lesson-header .pill {
+				    display: inline-block;
+				    font-size: 8pt;
+				    font-weight: 600;
+				    padding: 3px 10px;
+				    border-radius: 20px;
+				}
+
+				.pill.difficulty-easy   { background: var(--success-soft); color: var(--success); }
+				.pill.difficulty-medium { background: var(--accent-soft);  color: var(--accent);  }
+				.pill.difficulty-hard   { background: var(--danger-soft);  color: var(--danger);  }
+				.pill.time              { background: var(--surface-2); color: var(--mute); border: 1px solid var(--border); }
+
+				/* ==========================================================
+				   SUMMARY / PROGRESS PAGE
+				   ========================================================== */
+
+				.summary-page {
+				    height: 250mm;
+				    display: flex;
+				    flex-direction: column;
+				    justify-content: center;
+				    align-items: center;
+				    text-align: center;
+				}
+
+				.summary-page .footer-brand {
+				    margin-top: 40px;
+				    font-size: 10pt;
+				    color: var(--faint);
+				    letter-spacing: 2px;
+				    text-transform: uppercase;
+				}
+
+				</style>
+				</head>
+				<body>
+				<div class="watermark">DEVTRACKER</div>
+				""";
+	}
+
+	private String buildCover(Roadmap roadmap, int totalLessons, double totalHours, String generatedDate) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<div class=\"cover\">");
+		sb.append("<div class=\"brand\">DEVTRACKER</div>");
+		sb.append("<h1>").append(escape(roadmap.getTitle())).append("</h1>");
+
+		if (roadmap.getDescription() != null && !roadmap.getDescription().isBlank()) {
+			sb.append("<p class=\"description\">").append(escape(roadmap.getDescription())).append("</p>");
+		}
+
+		sb.append("<div class=\"badges\">");
+		sb.append("<div class=\"badge\"><strong>").append(totalLessons).append("</strong>Lessons</div>");
+		sb.append("<div class=\"badge\"><strong>").append(formatHours(totalHours)).append("</strong>Estimated</div>");
+		sb.append("</div>");
+
+		sb.append("<div class=\"generated\">Generated on ").append(generatedDate).append("</div>");
+		sb.append("</div>");
+		sb.append("<div class=\"page-break\"></div>");
+
+		return sb.toString();
+	}
+
+	private String buildStatsPage(int subjects, int topics, int lessons, double hours) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<h2>Roadmap Statistics</h2>");
+		sb.append("<div class=\"stats-grid\">");
+		sb.append(statCard(subjects, "Subjects"));
+		sb.append(statCard(topics, "Topics"));
+		sb.append(statCard(lessons, "Lessons"));
+		sb.append(statCard(formatHours(hours), "Estimated Time"));
+		sb.append("</div>");
+		sb.append("<div class=\"page-break\"></div>");
+
+		return sb.toString();
+	}
+
+	private String statCard(Object value, String label) {
+		return "<div class=\"stat-card\"><div class=\"stat-value\">" + value
+				+ "</div><div class=\"stat-label\">" + label + "</div></div>";
+	}
+
+	private String buildTOC(List<SubTopic> lessons) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<h2>Table of Contents</h2>");
+
+		String currentSubject = "";
+		String currentTopic = "";
+		int subjectNo = 0;
+		int topicNo = 0;
+
+		for (SubTopic lesson : lessons) {
+
+			String subject = safe(lesson.getSubjectName());
+			String topic = safe(lesson.getTopicName());
+
+			if (!subject.equals(currentSubject)) {
+
+				currentSubject = subject;
+				subjectNo++;
+				topicNo = 0;
+
+				sb.append("<div class=\"toc-subject\">").append(subjectNo).append(". ")
+						.append(escape(subject)).append("</div>");
+
+				currentTopic = "";
+			}
+
+			if (!topic.equals(currentTopic)) {
+
+				currentTopic = topic;
+				topicNo++;
+
+				sb.append("<div class=\"toc-topic-row\">")
+						.append("<span class=\"label\">").append(subjectNo).append(".").append(topicNo)
+						.append("&nbsp; ").append(escape(topic)).append("</span>")
+						.append("<span class=\"dots\"></span>")
+						.append("</div>");
+			}
+		}
+
+		sb.append("<div class=\"page-break\"></div>");
+
+		return sb.toString();
+	}
+
+	private String buildChapterDivider(int chapterNumber, String subject, int topicCount, int lessonCount) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<div class=\"chapter-divider\">");
+		sb.append("<div class=\"chapter-label\">Chapter ").append(chapterNumber).append("</div>");
+		sb.append("<h1>").append(escape(subject)).append("</h1>");
+		sb.append("<hr class=\"divider-line\">");
+		sb.append("<div class=\"chapter-meta\">").append(topicCount).append(" Topics &nbsp;&bull;&nbsp; ")
+				.append(lessonCount).append(" Lessons</div>");
+		sb.append("</div>");
+
+		return sb.toString();
+	}
+
+	private String buildTopicCard(String subject, String topic, int lessonCount, int minutes) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<div class=\"topic-card\">");
+		sb.append("<div class=\"breadcrumb\">").append(escape(subject)).append("</div>");
+		sb.append("<h3>").append(escape(topic)).append("</h3>");
+		sb.append("<div class=\"topic-meta\">");
+		sb.append("<span>").append(lessonCount).append(" Lessons</span>");
+		sb.append("<span>~").append(formatHours(Math.round((minutes / 60.0) * 10) / 10.0)).append("</span>");
+		sb.append("</div>");
+		sb.append("</div>");
+
+		return sb.toString();
+	}
+
+	private String buildLessonHeader(int lessonNoInTopic, SubTopic lesson) {
+
+		StringBuilder sb = new StringBuilder();
+
+		String difficulty = lesson.getDifficulty() == null ? "Medium" : lesson.getDifficulty();
+		String difficultyClass = switch (difficulty.toLowerCase()) {
+			case "easy" -> "difficulty-easy";
+			case "hard" -> "difficulty-hard";
+			default -> "difficulty-medium";
+		};
+
+		sb.append("<div class=\"lesson-header\">");
+		sb.append("<div class=\"eyebrow\">Lesson ").append(lessonNoInTopic).append("</div>");
+		sb.append("<h4>").append(escape(lesson.getName())).append("</h4>");
+		sb.append("<div class=\"lesson-meta\">");
+		sb.append("<span class=\"pill ").append(difficultyClass).append("\">").append(escape(difficulty)).append("</span>");
+		sb.append("<span class=\"pill time\">~").append(lesson.getEstimatedMinutes()).append(" min</span>");
+		sb.append("</div>");
+		sb.append("</div>");
+
+		return sb.toString();
+	}
+
+	private String buildSummaryPage(int subjects, int topics, int lessons, double hours, String generatedDate) {
+
+		StringBuilder sb = new StringBuilder();
+
+		sb.append("<div class=\"page-break\"></div>");
+		sb.append("<div class=\"summary-page\">");
+		sb.append("<h1 style=\"border:none;\">Roadmap Summary</h1>");
+		sb.append("<div class=\"stats-grid\" style=\"margin-top:30px; max-width:420px;\">");
+		sb.append(statCard(subjects, "Subjects"));
+		sb.append(statCard(topics, "Topics"));
+		sb.append(statCard(lessons, "Lessons"));
+		sb.append(statCard(formatHours(hours), "Estimated Time"));
+		sb.append("</div>");
+		sb.append("<div class=\"generated\">Generated on ").append(generatedDate).append("</div>");
+		sb.append("<div class=\"footer-brand\">Generated by DevTracker</div>");
+		sb.append("</div>");
+
+		return sb.toString();
+	}
+
+	// ================= helpers =================
+
+	private String formatHours(double hours) {
+		return (hours == Math.floor(hours) ? String.valueOf((int) hours) : String.valueOf(hours)) + "h";
+	}
+
+	private String safe(String s) {
+		return (s == null || s.isBlank()) ? "General" : s;
+	}
+
 	private String escape(String text) {
-
-		if (text == null)
-			return "";
-
+		if (text == null) return "";
 		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 }

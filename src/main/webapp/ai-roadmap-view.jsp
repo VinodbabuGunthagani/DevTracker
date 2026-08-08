@@ -281,7 +281,7 @@ boolean allLessonsGenerated = totalSubtopics > 0 && generatedLessons == totalSub
 
 					<%-- Inline edit form (hidden by default) --%>
 					<form id="<%=sEditFormId%>" class="subject-edit-form"
-						action="editAISubject" method="post">
+						action="editSubject" method="post">
 						<input type="hidden" name="subjectId" value="<%=subject.getId()%>">
 						<input type="hidden" name="roadmapId" value="<%=roadmap.getId()%>">
 						<input type="text" name="name" value="<%=subject.getName()%>"

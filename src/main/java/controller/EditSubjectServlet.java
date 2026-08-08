@@ -24,7 +24,7 @@ public class EditSubjectServlet extends HttpServlet {
 
 		dao.updateName(id, name);
 
-		response.sendRedirect("subjects.jsp?roadmapId=" + roadmapId);
+		response.sendRedirect("dashboard.jsp?roadmapId=" + roadmapId);
 
 	}
 
