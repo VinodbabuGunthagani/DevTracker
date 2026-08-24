@@ -66,6 +66,7 @@ public class RoadmapPDFBuilder {
 		String currentSubject = "";
 		String currentTopic = "";
 		int chapterNumber = 0;
+		int topicNoInSubject = 0;
 		int lessonNoInTopic = 0;
 
 		for (SubTopic lesson : lessons) {
@@ -79,6 +80,7 @@ public class RoadmapPDFBuilder {
 				currentSubject = subject;
 				currentTopic = "";
 				chapterNumber++;
+				topicNoInSubject = 0;
 
 				html.append(buildChapterDivider(
 						chapterNumber,
@@ -91,13 +93,16 @@ public class RoadmapPDFBuilder {
 
 				currentTopic = topic;
 				lessonNoInTopic = 0;
+				topicNoInSubject++;
 
-				html.append(buildTopicCard(
+				html.append(buildTopicDivider(
 						subject,
 						topic,
+						topicNoInSubject,
 						lessonsPerTopic.getOrDefault(topicKey, 0),
 						minutesPerTopic.getOrDefault(topicKey, 0)));
-			}
+
+							}
 
 			lessonNoInTopic++;
 
@@ -359,59 +364,144 @@ public class RoadmapPDFBuilder {
 				h1 + *, h2 + *, h3 + *, h4 + * { page-break-before: avoid; break-before: avoid; }
 
 				/* ==========================================================
-				   COVER PAGE
+				   COVER PAGE  (redesigned — deep charcoal/espresso base,
+				   single warm accent doing the work instead of a brown wash,
+				   real type hierarchy, quiet corner ornament instead of
+				   nothing-in-particular whitespace)
 				   ========================================================== */
 
 				.cover {
-				    height: 250mm;
+				    position: relative;
+				    height: 247mm;
 				    display: flex;
 				    flex-direction: column;
 				    justify-content: center;
+				    align-items: flex-start;
+				    text-align: left;
+				    color: #f4ede2;
+				    background: radial-gradient(circle at 85% 12%, rgba(240,168,78,0.16), transparent 55%),
+				                linear-gradient(160deg, #17130f 0%, #241c14 55%, #2f2318 100%);
+				    overflow: hidden;
+				    padding: 56px 60px;
+				}
+
+				.cover::before {
+				    content: "";
+				    position: absolute;
+				    top: -120px;
+				    right: -120px;
+				    width: 360px;
+				    height: 360px;
+				    border-radius: 50%;
+				    border: 1px solid rgba(240,168,78,0.25);
+				}
+
+				.cover::after {
+				    content: "";
+				    position: absolute;
+				    top: -60px;
+				    right: -60px;
+				    width: 220px;
+				    height: 220px;
+				    border-radius: 50%;
+				    border: 1px solid rgba(240,168,78,0.35);
+				}
+
+				.cover .eyebrow-row {
+				    display: flex;
 				    align-items: center;
-				    text-align: center;
-				    color: #fbf3e7;
-				    background: linear-gradient(135deg, #2b1d12 0%, #6b4423 45%, #b8741f 100%);
-				    border-radius: 12px;
-				    padding: 40px;
+				    gap: 12px;
+				    margin-bottom: 60px;
+				}
+
+				.cover .eyebrow-row .dot {
+				    width: 8px;
+				    height: 8px;
+				    border-radius: 50%;
+				    background: var(--accent-fill);
 				}
 
 				.cover .brand {
-				    font-size: 13pt;
-				    letter-spacing: 5px;
+				    font-size: 11pt;
+				    letter-spacing: 6px;
 				    font-weight: 700;
-				    opacity: 0.85;
-				    margin-bottom: 40px;
+				    color: #e7c78f;
+				    text-transform: uppercase;
+				}
+
+				.cover .kicker {
+				    font-size: 9.5pt;
+				    letter-spacing: 2px;
+				    text-transform: uppercase;
+				    color: rgba(244,237,226,0.55);
+				    margin-bottom: 14px;
 				}
 
 				.cover h1 {
 				    color: #fffaf3;
 				    border: none;
-				    font-size: 28pt;
-				    margin: 0 0 16px 0;
+				    font-size: 34pt;
+				    line-height: 1.15;
+				    font-weight: 800;
+				    margin: 0 0 20px 0;
 				    padding: 0;
+				    max-width: 520px;
+				}
+
+				.cover .accent-rule {
+				    width: 64px;
+				    height: 4px;
+				    background: var(--accent-fill);
+				    border-radius: 2px;
+				    margin: 4px 0 22px 0;
 				}
 
 				.cover .description {
-				    font-size: 11pt;
-				    opacity: 0.92;
-				    max-width: 420px;
-				    text-align: center;
+				    font-size: 11.5pt;
+				    line-height: 1.6;
+				    color: rgba(244,237,226,0.78);
+				    max-width: 440px;
+				    text-align: left;
 				}
 
-				.cover .badges { display: flex; gap: 16px; margin-top: 30px; }
+				.cover .badges {
+				    display: flex;
+				    gap: 14px;
+				    margin-top: 46px;
+				}
 
 				.cover .badge {
-				    background: rgba(255,255,255,0.14);
-				    border: 1px solid rgba(255,255,255,0.3);
-				    border-radius: 8px;
-				    padding: 10px 22px;
-				    font-size: 9pt;
-				    text-align: center;
+				    background: rgba(255,255,255,0.06);
+				    border: 1px solid rgba(240,168,78,0.3);
+				    border-radius: 10px;
+				    padding: 14px 26px;
+				    text-align: left;
+				    min-width: 110px;
 				}
 
-				.cover .badge strong { display: block; font-size: 16pt; color: #fffaf3; }
+				.cover .badge strong {
+				    display: block;
+				    font-size: 20pt;
+				    font-weight: 800;
+				    color: var(--accent-fill);
+				    line-height: 1.2;
+				}
 
-				.cover .generated { margin-top: 50px; font-size: 9pt; opacity: 0.75; }
+				.cover .badge span {
+				    font-size: 8pt;
+				    letter-spacing: 1px;
+				    text-transform: uppercase;
+				    color: rgba(244,237,226,0.6);
+				}
+
+				.cover .generated {
+				    position: absolute;
+				    bottom: 50px;
+				    left: 60px;
+				    font-size: 8.5pt;
+				    letter-spacing: 1px;
+				    color: rgba(244,237,226,0.45);
+				}
 
 				/* ==========================================================
 				   STATS PAGE
@@ -494,58 +584,166 @@ public class RoadmapPDFBuilder {
 				.chapter-divider .chapter-meta { font-size: 10pt; color: var(--mute); }
 
 				/* ==========================================================
-				   TOPIC CARD
+				   TOPIC DIVIDER  (secondary partition page, same idea as
+				   the chapter divider but lighter-weight to signal it's
+				   one level down in the hierarchy)
+				   ========================================================== */
+
+				.topic-divider {
+				    height: 250mm;
+				    display: flex;
+				    flex-direction: column;
+				    justify-content: center;
+				    align-items: center;
+				    text-align: center;
+				}
+
+				.topic-divider .topic-breadcrumb {
+				    font-size: 9pt;
+				    letter-spacing: 2px;
+				    text-transform: uppercase;
+				    color: var(--mute);
+				    margin-bottom: 10px;
+				}
+
+				.topic-divider .topic-label {
+				    font-size: 10pt;
+				    letter-spacing: 3px;
+				    color: var(--accent);
+				    text-transform: uppercase;
+				    margin-bottom: 14px;
+				}
+
+				.topic-divider h2 {
+				    border: none;
+				    font-size: 24pt;
+				    color: var(--text);
+				    margin: 0;
+				}
+
+				.topic-divider .divider-line-sm {
+				    width: 60px;
+				    border: none;
+				    border-top: 2px solid var(--accent);
+				    margin: 20px 0;
+				}
+
+				.topic-divider .topic-divider-meta {
+				    font-size: 10pt;
+				    color: var(--mute);
+				}
+
+				/* ==========================================================
+				   TOPIC CARD  (dark banner, matches cover's palette so a
+				   chapter's topic reads like a section title, not a box)
 				   ========================================================== */
 
 				.topic-card {
-				    background: var(--surface-2);
-				    border: 1px solid var(--border);
-				    border-radius: 8px;
-				    padding: 16px 20px;
-				    margin: 20px 0 26px 0;
+				    position: relative;
+				    display: flex;
+				    align-items: center;
+				    gap: 16px;
+				    background: linear-gradient(120deg, #241c14 0%, #2f2318 100%);
+				    border-radius: 10px;
+				    padding: 18px 22px;
+				    margin: 22px 0 26px 0;
 				    page-break-inside: avoid;
+				    overflow: hidden;
 				}
+
+				.topic-card::after {
+				    content: "";
+				    position: absolute;
+				    top: 0; bottom: 0; right: -20px;
+				    width: 90px;
+				    background: radial-gradient(circle, rgba(240,168,78,0.18), transparent 70%);
+				}
+
+				.topic-card .topic-index {
+				    flex: 0 0 auto;
+				    width: 38px;
+				    height: 38px;
+				    border-radius: 50%;
+				    border: 1px solid rgba(240,168,78,0.4);
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    color: var(--accent-fill);
+				    font-size: 10pt;
+				    font-weight: 700;
+				}
+
+				.topic-card .topic-body { flex: 1 1 auto; z-index: 1; }
 
 				.topic-card .breadcrumb {
-				    font-size: 8.5pt;
-				    color: var(--faint);
+				    font-size: 8pt;
+				    color: rgba(244,237,226,0.55);
 				    text-transform: uppercase;
-				    letter-spacing: 0.5px;
-				    margin-bottom: 4px;
+				    letter-spacing: 1.5px;
+				    margin-bottom: 3px;
 				}
 
-				.topic-card h3 { margin: 0 0 10px 0; }
+				.topic-card h3 { margin: 0; color: #fffaf3; font-size: 13pt; }
 
-				.topic-card .topic-meta { display: flex; gap: 24px; font-size: 9pt; color: var(--mute); }
+				.topic-card .topic-meta {
+				    flex: 0 0 auto;
+				    display: flex;
+				    flex-direction: column;
+				    align-items: flex-end;
+				    gap: 3px;
+				    font-size: 8.5pt;
+				    color: rgba(244,237,226,0.65);
+				    z-index: 1;
+				    white-space: nowrap;
+				}
 
 				/* ==========================================================
 				   LESSON HEADER  (replaces the plain <h4> lesson title)
 				   ========================================================== */
 
 				.lesson-header {
-				    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 70%);
+				    display: flex;
+				    align-items: flex-start;
+				    gap: 14px;
+				    background: var(--surface);
 				    border: 1px solid var(--border);
-				    border-left: 5px solid var(--accent);
 				    border-radius: 8px;
 				    padding: 16px 20px;
 				    margin: 0 0 20px 0;
+				    box-shadow: 0 1px 0 var(--border);
 				    page-break-inside: avoid;
 				    page-break-after: avoid;
 				}
 
-				.lesson-header .eyebrow {
-				    font-size: 8.5pt;
-				    font-weight: 700;
+				.lesson-header .lesson-index {
+				    flex: 0 0 auto;
+				    width: 30px;
+				    height: 30px;
+				    border-radius: 8px;
+				    background: var(--accent-soft);
 				    color: var(--accent);
+				    font-size: 10pt;
+				    font-weight: 800;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				}
+
+				.lesson-header .lesson-body { flex: 1 1 auto; }
+
+				.lesson-header .eyebrow {
+				    font-size: 8pt;
+				    font-weight: 700;
+				    color: var(--mute);
 				    text-transform: uppercase;
 				    letter-spacing: 1.5px;
-				    margin-bottom: 6px;
+				    margin-bottom: 4px;
 				}
 
 				.lesson-header h4 {
 				    margin: 0 0 10px 0;
 				    color: var(--text);
-				    font-size: 15pt;
+				    font-size: 14pt;
 				    font-weight: 700;
 				}
 
@@ -597,19 +795,23 @@ public class RoadmapPDFBuilder {
 		StringBuilder sb = new StringBuilder();
 
 		sb.append("<div class=\"cover\">");
-		sb.append("<div class=\"brand\">DEVTRACKER</div>");
+
+		sb.append("<div class=\"eyebrow-row\"><div class=\"dot\"></div><div class=\"brand\">DEVTRACKER</div></div>");
+
+		sb.append("<div class=\"kicker\">Learning Roadmap</div>");
 		sb.append("<h1>").append(escape(roadmap.getTitle())).append("</h1>");
+		sb.append("<div class=\"accent-rule\"></div>");
 
 		if (roadmap.getDescription() != null && !roadmap.getDescription().isBlank()) {
 			sb.append("<p class=\"description\">").append(escape(roadmap.getDescription())).append("</p>");
 		}
 
 		sb.append("<div class=\"badges\">");
-		sb.append("<div class=\"badge\"><strong>").append(totalLessons).append("</strong>Lessons</div>");
-		sb.append("<div class=\"badge\"><strong>").append(formatHours(totalHours)).append("</strong>Estimated</div>");
+		sb.append("<div class=\"badge\"><strong>").append(totalLessons).append("</strong><span>Lessons</span></div>");
+		sb.append("<div class=\"badge\"><strong>").append(formatHours(totalHours)).append("</strong><span>Estimated</span></div>");
 		sb.append("</div>");
 
-		sb.append("<div class=\"generated\">Generated on ").append(generatedDate).append("</div>");
+		sb.append("<div class=\"generated\">GENERATED ON ").append(generatedDate.toUpperCase()).append("</div>");
 		sb.append("</div>");
 		sb.append("<div class=\"page-break\"></div>");
 
@@ -694,25 +896,29 @@ public class RoadmapPDFBuilder {
 		sb.append("<div class=\"chapter-meta\">").append(topicCount).append(" Topics &nbsp;&bull;&nbsp; ")
 				.append(lessonCount).append(" Lessons</div>");
 		sb.append("</div>");
+		sb.append("<div class=\"page-break\"></div>");
 
 		return sb.toString();
 	}
 
-	private String buildTopicCard(String subject, String topic, int lessonCount, int minutes) {
+	private String buildTopicDivider(String subject, String topic, int topicNoInSubject, int lessonCount, int minutes) {
 
 		StringBuilder sb = new StringBuilder();
-
-		sb.append("<div class=\"topic-card\">");
-		sb.append("<div class=\"breadcrumb\">").append(escape(subject)).append("</div>");
-		sb.append("<h3>").append(escape(topic)).append("</h3>");
-		sb.append("<div class=\"topic-meta\">");
-		sb.append("<span>").append(lessonCount).append(" Lessons</span>");
-		sb.append("<span>~").append(formatHours(Math.round((minutes / 60.0) * 10) / 10.0)).append("</span>");
+		sb.append("<div class=\"page-break\"></div>");
+		sb.append("<div class=\"topic-divider\">");
+		sb.append("<div class=\"topic-breadcrumb\">").append(escape(subject)).append("</div>");
+		sb.append("<div class=\"topic-label\">Topic ").append(topicNoInSubject).append("</div>");
+		sb.append("<h2>").append(escape(topic)).append("</h2>");
+		sb.append("<hr class=\"divider-line-sm\">");
+		sb.append("<div class=\"topic-divider-meta\">").append(lessonCount).append(" Lessons &nbsp;&bull;&nbsp; ~")
+				.append(formatHours(Math.round((minutes / 60.0) * 10) / 10.0)).append("</div>");
 		sb.append("</div>");
-		sb.append("</div>");
+		sb.append("<div class=\"page-break\"></div>");
 
 		return sb.toString();
 	}
+
+	
 
 	private String buildLessonHeader(int lessonNoInTopic, SubTopic lesson) {
 
@@ -726,11 +932,11 @@ public class RoadmapPDFBuilder {
 		};
 
 		sb.append("<div class=\"lesson-header\">");
-		sb.append("<div class=\"eyebrow\">Lesson ").append(lessonNoInTopic).append("</div>");
+		sb.append("<div class=\"lesson-index\">").append(lessonNoInTopic).append("</div>");
+		sb.append("<div class=\"lesson-body\">");
 		sb.append("<h4>").append(escape(lesson.getName())).append("</h4>");
 		sb.append("<div class=\"lesson-meta\">");
-		sb.append("<span class=\"pill ").append(difficultyClass).append("\">").append(escape(difficulty)).append("</span>");
-		sb.append("<span class=\"pill time\">~").append(lesson.getEstimatedMinutes()).append(" min</span>");
+		sb.append("</div>");
 		sb.append("</div>");
 		sb.append("</div>");
 
