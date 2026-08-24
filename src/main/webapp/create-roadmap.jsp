@@ -1,7 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
 <%@ page import="model.User"%>
-<%User user = (User) session.getAttribute("user"); %>
+<%
+User user = (User) session.getAttribute("user");
+%>
 
 
 
@@ -1048,6 +1050,17 @@ body {
 	}
 }
 </style>
+<style>
+@
+keyframes spin {from { transform:rotate(0deg);
+	
+}
+
+to {
+	transform: rotate(360deg);
+}
+}
+</style>
 </head>
 
 
@@ -1352,46 +1365,46 @@ body {
 
 
 
-					<form action="generateAIRoadmap" method="post">
-
-
+					<form action="generateAIRoadmap" method="post" id="aiRoadmapForm"
+						onsubmit="return handleAiSubmit()">
 
 						<div class="input-group">
-
-							<label>Your Goal</label> <input type="text" name="goal"
-								placeholder="Example: Java Backend Developer" required>
-
+							<label>Your Goal</label>
+							<textarea name="goal" id="goalInput"
+								placeholder="Example: Java Backend Developer — you can paste a longer, detailed prompt here too."
+								required
+								style="min-height: 90px; max-height: 400px; resize: vertical; overflow-y: auto; line-height: 1.5;"></textarea>
 						</div>
 
-
-
-
 						<div class="input-group">
-
 							<label>Target Days</label> <input type="number" name="days"
-								value="90" min="1" required>
-
+								value="15" min="1" required>
 						</div>
-
-
-
 
 						<div class="input-group">
-
-							<label>Daily Study Time (minutes)</label> <input type="number"
-								name="dailyMinutes" value="120" min="5" required>
-
+							<label>Daily Study Time</label>
+							<div style="display: flex; gap: 8px; align-items: center;">
+								<input type="number" id="dailyTimeInput" value="120" min="1"
+									required style="flex: 1;">
+								<div
+									style="display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex-shrink: 0;">
+									<button type="button" id="unitMinBtn" class="btn btn-xs"
+										onclick="setUnit('min')"
+										style="border: none; border-radius: 0; background: var(--accent-fill); color: #2b1a05;">Min</button>
+									<button type="button" id="unitHourBtn" class="btn btn-xs"
+										onclick="setUnit('hour')"
+										style="border: none; border-radius: 0;">Hours</button>
+								</div>
+							</div>
+							<!-- actual value sent to servlet -->
+							<input type="hidden" name="dailyMinutes" id="dailyMinutesHidden"
+								value="120">
 						</div>
 
-
-
-
-						<button class="btn btn-primary">
-
-							<i class="ti ti-wand"></i> Generate Roadmap
-
+						<button class="btn btn-primary" id="generateBtn" type="submit">
+							<i class="ti ti-wand"></i> <span id="generateBtnText">Generate
+								Roadmap</span>
 						</button>
-
 
 					</form>
 
@@ -1453,7 +1466,7 @@ body {
 	<script src="js/loading.js"></script>
 	<div id="loadingContainer"></div>
 
-<script>
+	<script>
 window.addEventListener("DOMContentLoaded", async () => {
 
     const res = await fetch("includes/loading.html");
@@ -1462,7 +1475,67 @@ window.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("loadingContainer").innerHTML = html;
 
 });
+
 </script>
+	<script>
+let currentUnit = 'min';
+
+function setUnit(unit) {
+    currentUnit = unit;
+    const input = document.getElementById('dailyTimeInput');
+    const minBtn = document.getElementById('unitMinBtn');
+    const hourBtn = document.getElementById('unitHourBtn');
+
+    // convert the currently displayed value when switching units
+    let val = parseFloat(input.value) || 0;
+    if (unit === 'hour' && input.dataset.lastUnit !== 'hour') {
+        val = +(val / 60).toFixed(2);
+    } else if (unit === 'min' && input.dataset.lastUnit === 'hour') {
+        val = Math.round(val * 60);
+    }
+    input.value = val;
+    input.dataset.lastUnit = unit;
+
+    if (unit === 'min') {
+        minBtn.style.background = 'var(--accent-fill)';
+        minBtn.style.color = '#2b1a05';
+        hourBtn.style.background = 'transparent';
+        hourBtn.style.color = 'var(--mute)';
+        input.step = '1';
+        input.min = '1';
+    } else {
+        hourBtn.style.background = 'var(--accent-fill)';
+        hourBtn.style.color = '#2b1a05';
+        minBtn.style.background = 'transparent';
+        minBtn.style.color = 'var(--mute)';
+        input.step = '0.25';
+        input.min = '0.25';
+    }
+}
+
+
+function handleAiSubmit() {
+    const input = document.getElementById('dailyTimeInput');
+    const hidden = document.getElementById('dailyMinutesHidden');
+    let val = parseFloat(input.value) || 0;
+
+    hidden.value = currentUnit === 'hour' ? Math.round(val * 60) : Math.round(val);
+
+    if (hidden.value <= 0) {
+        alert('Please enter a valid daily study time.');
+        return false;
+    }
+
+    // show the app's global loading overlay with roadmap-specific messages
+    showLoader("roadmap");
+
+    return true; // let the form submit normally
+}
+
+</script>
+
+
+
 </body>
 
 

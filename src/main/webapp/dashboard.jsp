@@ -761,7 +761,7 @@ body {
 
 /* ── Empty card ── */
 .card-empty {
-	border: 1.5px dashed var(--border);
+	border: 1.5px dashed #000000;
 	border-radius: var(--r-lg);
 	display: flex;
 	flex-direction: column;
@@ -771,7 +771,7 @@ body {
 	gap: 10px;
 	text-decoration: none;
 	color: var(--faint);
-	background: transparent;
+	background: #99804c21;
 	transition: .15s;
 	cursor: pointer;
 }

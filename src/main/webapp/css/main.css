@@ -624,7 +624,7 @@ body {
 	padding: 48px 24px;
 	border: 2px dashed var(--border-normal);
 	border-radius: var(--radius-lg);
-	background: transparent;
+	background: #f4d1a82e;
 	cursor: pointer;
 	text-decoration: none;
 	display: flex;
