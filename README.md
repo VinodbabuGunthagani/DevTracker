@@ -84,6 +84,3 @@ DevTracker/
 └── .gitignore
 ```
 
-## License
-
-No license specified yet — consider adding one (e.g. MIT, Apache 2.0) to clarify usage terms for others.
