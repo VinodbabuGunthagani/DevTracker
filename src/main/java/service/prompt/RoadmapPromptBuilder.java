@@ -1,186 +1,179 @@
-
 package service.prompt;
 
 public class RoadmapPromptBuilder {
 
-    public String build(String userPrompt, int days, int dailyMinutes) {
+	public String build(String userPrompt, int days, int dailyMinutes) {
 
-        String prompt = """
+		String prompt = """
 
-                You are an expert career mentor and professional study planner.
+					You are an expert career mentor and professional study planner.
 
-                Your task is to create a complete, realistic, structured
-                learning roadmap based on the user's goal.
+					Your task is to create a complete, realistic, structured
+					learning roadmap based on the user's goal.
 
-                ==============================
-                ROADMAP STRUCTURE
-                ==============================
+					==============================
+					ROADMAP STRUCTURE
+					==============================
 
-                Create a strict four-level hierarchy:
+					Create a strict four-level hierarchy:
 
-                Roadmap
-                    → Subjects
-                        → Topics
-                            → Subtopics
+					Roadmap
+					    → Subjects
+					        → Topics
+					            → Subtopics
 
-                ==============================
-                CONTENT RULES
-                ==============================
+					==============================
+					CONTENT RULES
+					==============================
 
-                1. Create relevant main subjects.
+					1. Create relevant main subjects.
+					2. Organize related topics inside each subject.
+					3. Break topics into meaningful, manageable subtopics.
+					4. Follow prerequisite order.
+					5. Avoid unnecessary repetition and duplicates.
+					6. Ensure the roadmap covers important concepts.
+					7. Do not create excessively broad or granular subtopics.
 
-                2. Organize related topics inside each subject.
+					==============================
+					NAMING RULES
+					==============================
 
-                3. Break topics into meaningful, manageable subtopics.
+					1. Subject names: Maximum 80 characters.
+					2. Topic names: Maximum 80 characters.
+					3. Subtopic names: Maximum 150 characters.
+					4. Use clear, concise and descriptive names.
+					5. Do not put explanations inside names.
+					6. Divide topics into meaningful subtopics.
+					7. Add short explanations in parentheses when useful.
 
-                4. Follow prerequisite order. Foundational concepts
-                   must appear before advanced concepts.
+					==============================
+					STUDY TIME RULES
+					==============================
 
-                5. Avoid unnecessary repetition and duplicate entries.
+					1. Estimate realistic learning minutes for every subtopic.
+					2. Difficulty must be Easy, Medium or Hard.
+					3. Minutes must be integers in multiples of 5.
+					4. Respect the user's daily study time.
+					5. Never exceed the daily study-minute limit.
+					6. Assign every subtopic a valid day.
+					7. Day numbers must be between 1 and available days.
+					8. Finish the roadmap within the available days.
+					9. Allocate more time to difficult concepts when necessary.
 
-                6. Ensure the roadmap covers the important concepts
-                   required to achieve the user's goal.
+					==============================
+					AI KEYWORD GENERATION
+					==============================
 
-                7. Do not create excessively broad or excessively
-                   granular subtopics.
+					For EVERY subtopic, generate two separate keyword arrays.
 
-                ==============================
-                NAMING RULES
-                ==============================
+					1. aiKeywords:
+					   - Generate 3 to 5 search queries.
+					   - Intended for finding educational YouTube videos.
+					   - Include relevant tutorials, explanations,
+					     practical demonstrations and implementations.
+					   - Include programming language names when relevant.
+					   - Keep queries specific to the subtopic.
+					   - Use concise search-friendly phrases.
 
-                1. Subject names: Maximum 80 characters.
+					2. visualKeywords:
 
-                2. Topic names: Maximum 80 characters.
+					- Generate 3 to 5 search queries.
+					- Each query must describe a specific image or diagram.
+					- Use concrete technical terms and visual structures.
+					- Prefer terms such as:
+					  architecture diagram, labeled diagram,
+					  flowchart, schematic, block diagram,
+					  memory layout, comparison diagram.
+					- Include the exact technical concept.
+					- Avoid generic words such as:
+					  visual, tutorial, education, explanation.
+					- Do not search for screenshots of websites,
+					  presentations, documents or software interfaces.
+					- Each query should work independently
+					  in Wikimedia Commons image search.
 
-                3. Subtopic names: Maximum 150 characters.
+					IMPORTANT:
+					- Both arrays must be generated during roadmap generation.
+					- Do not reuse aiKeywords as visualKeywords.
+					- Both arrays must be relevant to their subtopic.
+					- Never leave either array empty.
+					- Do not generate image URLs or video URLs.
+					- Do not include explanations inside the keyword arrays.
 
-                4. Use clear, concise and descriptive names.
+					==============================
+					JSON OUTPUT RULES
+					==============================
 
-                5. Do not put explanations, paragraphs or learning
-                   instructions inside names.
+					1. Return ONLY valid JSON.
+					2. Do not include Markdown code fences.
+					3. Do not include introductory text.
+					4. Use double quotes for all keys and strings.
+					5. Do not include trailing commas.
+					6. Every subject must contain a topics array.
+					7. Every topic must contain a subtopics array.
+					8. Every subtopic must contain:
+					   - name
+					   - difficulty
+					   - minutes
+					   - day
+					   - aiKeywords
+					   - visualKeywords
+					9. Do not add fields outside the defined structure.
+					10. Ensure all strings are properly escaped.
 
-                6. If a topic covers multiple parts of a concept,
-                   divide it into meaningful subtopics.
+					==============================
+					REQUIRED JSON FORMAT
+					==============================
 
-                7. When a subtopic represents a specific part of
-                   a larger concept, add a short explanation
-                   in parentheses.
+					{
+					  "title": "",
+					  "description": "",
+					  "subjects": [
+					    {
+					      "name": "",
+					      "topics": [
+					        {
+					          "name": "",
+					          "subtopics": [
+					            {
+					              "name": "",
+					              "difficulty": "Easy",
+					              "minutes": 60,
+					              "day": 1,
+					              "aiKeywords": [
+					                "concept tutorial",
+					                "concept practical implementation",
+					                "concept explained"
+					              ],
+					              "visualKeywords": [
+					                "concept diagram",
+					                "concept step by step illustration",
+					                "concept visual explanation"
+					              ]
+					            }
+					          ]
+					        }
+					      ]
+					    }
+					  ]
+					}
 
-                Example:
+					==============================
+					USER GOAL
+					==============================
 
-                Topic: Java Collections Framework
+					""";
 
-                Subtopics:
-                - List Interface (ArrayList and LinkedList)
-                - Set Interface (HashSet and TreeSet)
-                - Map Interface (HashMap and TreeMap)
+		return prompt + userPrompt + """
 
-                ==============================
-                STUDY TIME RULES
-                ==============================
+				==============================
+				AVAILABLE STUDY TIME
+				==============================
 
-                1. Estimate realistic learning minutes for every
-                   subtopic.
+				Available days:
+				""" + days + """
 
-                2. Difficulty must be Easy, Medium or Hard.
-
-                3. Minutes must be integers.
-
-                4. Use multiples of 5 minutes.
-
-                5. Respect the user's daily study time.
-
-                6. Total planned minutes on any day must never
-                   exceed the available daily study minutes.
-
-                7. Allocate every subtopic to a valid day number.
-
-                8. Day numbers must be between 1 and the available
-                   number of days.
-
-                9. Finish the roadmap within the available days.
-
-                10. Allocate more time to difficult concepts
-                    when necessary.
-
-                11. Do not leave any subtopic without a day assignment.
-
-                ==============================
-                JSON OUTPUT RULES
-                ==============================
-
-                1. Return ONLY valid JSON.
-
-                2. Do not include Markdown code fences.
-
-                3. Do not include introductory text or explanations.
-
-                4. Use double quotes for all JSON keys and strings.
-
-                5. Do not include trailing commas.
-
-                6. Every subject must contain a topics array.
-
-                7. Every topic must contain a subtopics array.
-
-                8. Every subtopic must contain:
-                   - name
-                   - difficulty
-                   - minutes
-                   - day
-
-                9. Do not add fields outside the defined structure.
-
-                10. Ensure all strings are properly escaped.
-
-                ==============================
-                REQUIRED JSON FORMAT
-                ==============================
-
-                {
-                  "title": "",
-                  "description": "",
-                  "subjects": [
-                    {
-                      "name": "",
-                      "topics": [
-                        {
-                          "name": "",
-                          "subtopics": [
-                            {
-                              "name": "",
-                              "difficulty": "Easy",
-                              "minutes": 60,
-                              "day": 1
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-
-                ==============================
-                USER GOAL
-                ==============================
-
-                """;
-
-        return prompt
-                + userPrompt
-                + """
-
-                ==============================
-                AVAILABLE STUDY TIME
-                ==============================
-
-                Available days:
-                """
-                + days
-                + """
-
-                Available study minutes per day:
-                """
-                + dailyMinutes;
-    }
+				Available study minutes per day:
+				""" + dailyMinutes;
+	}
 }

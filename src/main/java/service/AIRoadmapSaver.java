@@ -8,6 +8,7 @@ import dao.RoadmapDAO;
 import dao.SubjectDAO;
 import dao.TopicDAO;
 import dao.SubTopicDAO;
+import com.google.gson.Gson;
 
 import model.*;
 
@@ -50,6 +51,8 @@ public class AIRoadmapSaver {
 
 			int aiPlanId = aiDAO.createAIPlan(userId, roadmapId, totalDays);
 			System.out.println("AI PLAN ID = " + aiPlanId);
+
+			Gson gson = new Gson();
 
 			// SUBJECTS
 
@@ -94,6 +97,12 @@ public class AIRoadmapSaver {
 						sub.setEstimatedMinutes(aiSub.getMinutes());
 
 						sub.setWeight(weight);
+
+						// Save AI-generated YouTube keywords
+						sub.setAiKeywords(gson.toJson(aiSub.getAiKeywords()));
+
+						// Save AI-generated visual keywords
+						sub.setVisualKeywords(gson.toJson(aiSub.getVisualKeywords()));
 
 						int subtopicId = subDAO.addSubTopicReturnId(sub);
 

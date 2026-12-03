@@ -26,6 +26,10 @@ public class SubTopic {
 
 	private String topicName;
 
+	private String visualKeywords;
+	
+	
+
 	public int getId() {
 		return id;
 	}
@@ -132,5 +136,13 @@ public class SubTopic {
 
 	public void setTopicName(String topicName) {
 		this.topicName = topicName;
+	}
+
+	public String getVisualKeywords() {
+		return visualKeywords;
+	}
+
+	public void setVisualKeywords(String visualKeywords) {
+		this.visualKeywords = visualKeywords;
 	}
 }

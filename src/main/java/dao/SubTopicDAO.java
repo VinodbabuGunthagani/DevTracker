@@ -15,8 +15,9 @@ public class SubTopicDAO {
 
 		String sql = """
 				INSERT INTO sub_topics
-				(topic_id, name, difficulty, estimated_minutes, weight)
-				VALUES (?, ?, ?, ?, ?)
+				(topic_id, name, difficulty, estimated_minutes, weight,
+				 ai_keywords, visual_keywords)
+				VALUES (?, ?, ?, ?, ?, ?, ?)
 				""";
 
 		try (Connection con = DBConnection.getConnection();
@@ -27,6 +28,8 @@ public class SubTopicDAO {
 			ps.setString(3, subTopic.getDifficulty());
 			ps.setInt(4, subTopic.getEstimatedMinutes());
 			ps.setInt(5, subTopic.getWeight());
+			ps.setString(6, subTopic.getAiKeywords());
+			ps.setString(7, subTopic.getVisualKeywords());
 
 			ps.executeUpdate();
 
@@ -74,6 +77,8 @@ public class SubTopicDAO {
 					s.setDifficulty(rs.getString("difficulty"));
 					s.setEstimatedMinutes(rs.getInt("estimated_minutes"));
 					s.setWeight(rs.getInt("weight"));
+					s.setAiKeywords(rs.getString("ai_keywords"));
+					s.setVisualKeywords(rs.getString("visual_keywords"));
 
 					list.add(s);
 				}
@@ -203,6 +208,8 @@ public class SubTopicDAO {
 					s.setDifficulty(rs.getString("difficulty"));
 					s.setEstimatedMinutes(rs.getInt("estimated_minutes"));
 					s.setWeight(rs.getInt("weight"));
+					s.setAiKeywords(rs.getString("ai_keywords"));
+					s.setVisualKeywords(rs.getString("visual_keywords"));
 
 					list.add(s);
 				}
@@ -264,8 +271,9 @@ public class SubTopicDAO {
 
 		String sql = """
 				INSERT INTO sub_topics
-				(topic_id, name, difficulty, estimated_minutes, weight)
-				VALUES (?, ?, ?, ?, ?)
+				(topic_id, name, difficulty, estimated_minutes, weight,
+				 ai_keywords, visual_keywords)
+				VALUES (?, ?, ?, ?, ?, ?, ?)
 				""";
 
 		try (Connection con = DBConnection.getConnection();
@@ -276,6 +284,8 @@ public class SubTopicDAO {
 			ps.setString(3, sub.getDifficulty());
 			ps.setInt(4, sub.getEstimatedMinutes());
 			ps.setInt(5, sub.getWeight());
+			ps.setString(6, sub.getAiKeywords());
+			ps.setString(7, sub.getVisualKeywords());
 
 			ps.executeUpdate();
 
@@ -323,11 +333,10 @@ public class SubTopicDAO {
 					st.setEstimatedMinutes(rs.getInt("estimated_minutes"));
 					st.setCompleted(rs.getBoolean("completed"));
 					st.setWeight(rs.getInt("weight"));
-
-					// ADD THESE
 					st.setAiNotes(rs.getString("ai_notes"));
 					st.setAiLearning(rs.getString("ai_learning"));
 					st.setAiKeywords(rs.getString("ai_keywords"));
+					st.setVisualKeywords(rs.getString("visual_keywords"));
 
 					list.add(st);
 				}
@@ -377,6 +386,7 @@ public class SubTopicDAO {
 					st.setAiNotes(rs.getString("ai_notes"));
 					st.setAiLearning(rs.getString("ai_learning"));
 					st.setAiKeywords(rs.getString("ai_keywords"));
+					st.setVisualKeywords(rs.getString("visual_keywords"));
 					list.add(st);
 				}
 			}
@@ -419,6 +429,7 @@ public class SubTopicDAO {
 					sub.setAiNotes(rs.getString("ai_notes"));
 					sub.setAiKeywords(rs.getString("ai_keywords"));
 					sub.setAiLearning(rs.getString("ai_learning"));
+					sub.setVisualKeywords(rs.getString("visual_keywords"));
 
 				}
 			}
@@ -532,6 +543,26 @@ public class SubTopicDAO {
 
 	}
 
+	public void updateVisualKeywords(int id, String keywords) {
+
+		String sql = """
+				UPDATE sub_topics
+				SET visual_keywords = ?
+				WHERE id = ?
+				""";
+
+		try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setString(1, keywords);
+			ps.setInt(2, id);
+
+			ps.executeUpdate();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
 	public void updateAIKeywords(int id, String keywords) {
 
 		String sql = """
@@ -596,6 +627,7 @@ public class SubTopicDAO {
 					st.setAiNotes(rs.getString("ai_notes"));
 					st.setAiLearning(rs.getString("ai_learning"));
 					st.setAiKeywords(rs.getString("ai_keywords"));
+					st.setVisualKeywords(rs.getString("visual_keywords"));
 
 					st.setSubjectName(rs.getString("subject_name"));
 					st.setTopicName(rs.getString("topic_name"));

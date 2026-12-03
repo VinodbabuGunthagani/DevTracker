@@ -81,10 +81,14 @@ public class DatabaseInitializer {
 					+ "topic_id INT," + "name VARCHAR(255)," + "completed BOOLEAN DEFAULT FALSE,"
 
 					+ "difficulty VARCHAR(20) DEFAULT 'Medium'," + "estimated_minutes INT DEFAULT 60,"
+
 					+ "weight INT DEFAULT 120," + "ai_notes LONGTEXT," + "ai_learning LONGTEXT," + "ai_keywords TEXT,"
+					+ "visual_keywords TEXT,"
 
 					+ "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+
 					+ "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,"
+
 					+ "is_deleted BOOLEAN DEFAULT FALSE," + "FOREIGN KEY(topic_id) REFERENCES topics(id)" + ")");
 
 			// STUDY PLAN
