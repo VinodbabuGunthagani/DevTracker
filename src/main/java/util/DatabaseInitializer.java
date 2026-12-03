@@ -148,6 +148,38 @@ public class DatabaseInitializer {
 					+ "FOREIGN KEY(subtopic_id) REFERENCES sub_topics(id)"
 
 					+ ")");
+			// VISUAL RESOURCES
+			st.executeUpdate("""
+					    CREATE TABLE IF NOT EXISTS visual_resources (
+
+					        id INT PRIMARY KEY AUTO_INCREMENT,
+
+					        subtopic_id INT NOT NULL,
+
+					        image_url TEXT,
+
+					        thumbnail_url TEXT,
+
+					        title VARCHAR(500),
+
+					        source_url TEXT,
+
+					        source_name VARCHAR(150),
+
+					        creator VARCHAR(255),
+
+					        license_name VARCHAR(255),
+
+					        license_url TEXT,
+
+					        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+					        FOREIGN KEY(subtopic_id)
+					            REFERENCES sub_topics(id)
+					            ON DELETE CASCADE
+
+					    )
+					""");
 			// AI STUDY PLAN
 			st.executeUpdate("CREATE TABLE IF NOT EXISTS ai_study_plan(" + "id INT PRIMARY KEY AUTO_INCREMENT,"
 					+ "user_id INT," + "roadmap_id INT,"

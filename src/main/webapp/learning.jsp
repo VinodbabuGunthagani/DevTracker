@@ -5,36 +5,24 @@
 <%@ page import="java.util.List"%>
 <%@ page import="com.google.gson.Gson"%>
 <%@ page import="model.User"%>
-<%
-User user = (User) session.getAttribute("user");
-%>
+
 
 <%
+User user = (User) session.getAttribute("user");
+
 SubTopic sub = (SubTopic) request.getAttribute("subtopic");
+
+if (sub == null) {
+	response.sendRedirect("dashboard.jsp");
+	return;
+}
 
 List<LearningResource> videos = (List<LearningResource>) request.getAttribute("videos");
 
 String keywordJson = new Gson().toJson(sub.getAiKeywords());
 
-if (sub == null) {
-
-	response.sendRedirect("dashboard.jsp");
-	// Used to wire up Syllabus / Daily Tasks links in the bottom nav.
-	// Pass roadmapId=... on the link to generateLearning to populate these.
-	int roadmapId = 0;
-	try {
-		roadmapId = Integer.parseInt(request.getParameter("roadmapId"));
-	} catch (Exception e) {
-		roadmapId = 0;
-	}
-
-	return;
-
-}
-
-// Used to wire up the Syllabus / Daily Tasks links in the sidebar + bottom nav.
-// Pass roadmapId=... on the link to generateLearning to make these active.
 int roadmapId = 0;
+
 try {
 	roadmapId = Integer.parseInt(request.getParameter("roadmapId"));
 } catch (Exception e) {
@@ -75,6 +63,79 @@ try {
 .more-videos-card .btn {
 	margin-top: 18px;
 	display: inline-flex;
+}
+
+.visual-section {
+	margin-top: 32px;
+}
+
+.visual-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 20px;
+	margin-top: 20px;
+}
+
+.visual-card {
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	background: white;
+}
+
+.visual-card img {
+	width: 100%;
+	height: 180px;
+	object-fit: contain;
+	background: #f5f5f5;
+}
+
+.visual-card-content {
+	padding: 14px;
+}
+
+.visual-card h3 {
+	font-size: 15px;
+	margin-bottom: 8px;
+}
+
+.visual-card a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.visual-status {
+	margin-top: 16px;
+	color: var(--text-secondary, #777);
+}
+
+.image-lightbox {
+	display: none;
+	position: fixed;
+	z-index: 9999;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.92);
+	justify-content: center;
+	align-items: center;
+	padding: 30px;
+}
+
+.image-lightbox img {
+	max-width: 95%;
+	max-height: 90vh;
+	object-fit: contain;
+	border-radius: 8px;
+}
+
+.lightbox-close {
+	position: absolute;
+	top: 20px;
+	right: 30px;
+	font-size: 40px;
+	color: white;
+	background: none;
+	border: none;
+	cursor: pointer;
 }
 </style>
 </head>
@@ -236,7 +297,20 @@ try {
 					</div>
 				</div>
 			</div>
+			<!-- Educational Visual Resources -->
+			<div class="stats-card visual-section">
 
+				<h2>🖼️ Educational Diagrams & Images</h2>
+
+				<p class="muted-text">Visual explanations to help you understand
+					this topic.</p>
+
+				<div id="visualStatus" class="visual-status">Loading
+					educational images...</div>
+
+				<div id="visualGrid" class="visual-grid"></div>
+
+			</div>
 			<div class="stats-card">
 
 				<h2>🎬 Recommended Videos</h2>
@@ -308,13 +382,16 @@ try {
 } catch (e) { keywords = []; }
 
 let box = document.getElementById("keywordBox");
-keywords.forEach(k => {
-  let link = document.createElement("a");
-  link.className = "keyword-chip";
-  link.innerText = k;
-  link.href = "searchVideos?subtopicId=<%=sub.getId()%>&query=" + encodeURIComponent(k);
-  box.appendChild(link);
-});
+
+if (box) {
+    keywords.forEach(k => {
+        let link = document.createElement("a");
+        link.className = "keyword-chip";
+        link.innerText = k;
+        link.href = "searchVideos?subtopicId=<%=sub.getId()%>&query=" + encodeURIComponent(k);
+        box.appendChild(link);
+    });
+}
 
 /* ── Mark Complete AJAX (untouched) ── */
 function toggleLesson(id, completed, btn) {
@@ -470,5 +547,129 @@ async function downloadPDF(subtopicId, btn) {
     }
 }
 </script>
+	<script>
+	document.addEventListener("DOMContentLoaded", loadVisualResources);
+
+	async function loadVisualResources() {
+
+	    const status = document.getElementById("visualStatus");
+	    const grid = document.getElementById("visualGrid");
+	    const subtopicId = <%=sub.getId()%>;
+
+	    try {
+	        const response = await fetch(
+	            "<%=request.getContextPath()%>/searchVisualResources",
+	            {
+	                method: "POST",
+	                headers: {
+	                    "Content-Type": "application/x-www-form-urlencoded"
+	                },
+	                body: new URLSearchParams({
+	                    subtopicId: subtopicId
+	                })
+	            }
+	        );
+
+	        if (!response.ok) {
+	            throw new Error("Image request failed");
+	        }
+
+	        const resources = await response.json();
+	        grid.replaceChildren();
+
+	        if (!Array.isArray(resources) || resources.length === 0) {
+	            status.textContent = "No educational images available for this topic.";
+	            return;
+	        }
+
+	        resources.forEach(resource => {
+
+	            const imageUrl = resource.imageUrl || resource.thumbnailUrl;
+
+	            if (!imageUrl || !imageUrl.startsWith("https://")) {
+	                return;
+	            }
+
+	            const card = document.createElement("div");
+	            card.className = "visual-card";
+
+	            const image = document.createElement("img");
+	            image.src = imageUrl;
+	            image.alt = resource.title || "Educational image";
+	            image.loading = "lazy";
+	            image.style.cursor = "zoom-in";
+
+	            // Open image in lightbox
+	            image.addEventListener("click", () => {
+	                document.getElementById("lightboxImage").src = image.src;
+	                document.getElementById("imageLightbox").style.display = "flex";
+	            });
+
+	            image.onerror = () => card.remove();
+
+	            const content = document.createElement("div");
+	            content.className = "visual-card-content";
+
+	            const title = document.createElement("h3");
+	            title.textContent = resource.title || "Educational image";
+	            content.appendChild(title);
+
+	            if (resource.sourceName) {
+	                const source = document.createElement("p");
+	                source.className = "muted-text";
+	                source.textContent = "Source: " + resource.sourceName;
+	                content.appendChild(source);
+	            }
+
+	            if (resource.sourceUrl && resource.sourceUrl.startsWith("https://")) {
+	                const link = document.createElement("a");
+	                link.href = resource.sourceUrl;
+	                link.target = "_blank";
+	                link.rel = "noopener noreferrer";
+	                link.textContent = "View original source";
+	                content.appendChild(link);
+	            }
+
+	            card.appendChild(image);
+	            card.appendChild(content);
+	            grid.appendChild(card);
+	        });
+
+	        status.textContent = grid.children.length > 0
+	            ? "Showing educational images."
+	            : "No usable images could be displayed.";
+
+	    } catch (error) {
+	        console.error("Visual resources error:", error);
+	        status.textContent = "Unable to load educational images. Please try again later.";
+	    }
+	}
+
+
+	// Close lightbox
+	function closeLightbox() {
+	    document.getElementById("imageLightbox").style.display = "none";
+	    document.getElementById("lightboxImage").src = "";
+	}
+
+	// Close when clicking outside the image
+	document.getElementById("imageLightbox").addEventListener("click", function(e) {
+	    if (e.target === this) {
+	        closeLightbox();
+	    }
+	});
+
+	// Close using Escape key
+	document.addEventListener("keydown", function(e) {
+	    if (e.key === "Escape") {
+	        closeLightbox();
+	    }
+	});
+</script>
+	<!-- Image Lightbox -->
+	<div id="imageLightbox" class="image-lightbox">
+		<button class="lightbox-close" onclick="closeLightbox()">×</button>
+		<img id="lightboxImage" src="" alt="Expanded educational image">
+	</div>
 </body>
 </html>

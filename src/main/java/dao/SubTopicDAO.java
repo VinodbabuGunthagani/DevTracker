@@ -642,4 +642,32 @@ public class SubTopicDAO {
 
 		return list;
 	}
+
+	public boolean belongsToUser(int subtopicId, int userId) {
+
+		String sql = """
+				    SELECT COUNT(*)
+				    FROM sub_topics st
+				    JOIN topics t ON st.topic_id = t.id
+				    JOIN subjects s ON t.subject_id = s.id
+				    JOIN roadmaps r ON s.roadmap_id = r.id
+				    WHERE st.id = ?
+				    AND r.user_id = ?
+				    AND st.is_deleted = false
+				""";
+
+		try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setInt(1, subtopicId);
+			ps.setInt(2, userId);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() && rs.getInt(1) > 0;
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+	}
 }

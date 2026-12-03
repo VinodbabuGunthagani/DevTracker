@@ -16,6 +16,9 @@ import model.LearningResource;
 import service.GeminiService;
 import service.YouTubeService;
 
+import dao.VisualResourceDAO;
+import model.VisualResource;
+
 @WebServlet("/generateLearning")
 public class GenerateLearningServlet extends HttpServlet {
 
@@ -49,8 +52,6 @@ public class GenerateLearningServlet extends HttpServlet {
 					subDAO.updateAILearning(subtopicId, learning);
 
 					sub.setAiLearning(learning);
-					
-			
 
 				}
 
@@ -59,8 +60,6 @@ public class GenerateLearningServlet extends HttpServlet {
 			// =========================
 			// AI SEARCH KEYWORDS CACHE
 			// =========================
-
-		
 
 			// =========================
 			// YOUTUBE CACHE
@@ -72,7 +71,7 @@ public class GenerateLearningServlet extends HttpServlet {
 
 				YouTubeService yt = new YouTubeService();
 
-				String query = sub.getName() ;
+				String query = sub.getName();
 
 				if (sub.getAiKeywords() != null && !sub.getAiKeywords().isBlank()) {
 
@@ -101,6 +100,15 @@ public class GenerateLearningServlet extends HttpServlet {
 			}
 
 			List<LearningResource> videos = resourceDAO.getResources(subtopicId);
+			// =========================
+			// VISUAL RESOURCE CACHE
+			// =========================
+
+			VisualResourceDAO visualDAO = new VisualResourceDAO();
+
+			List<VisualResource> visualResources = visualDAO.getResources(subtopicId);
+
+			request.setAttribute("visualResources", visualResources);
 
 			request.setAttribute("subtopic", sub);
 
