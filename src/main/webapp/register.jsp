@@ -573,7 +573,7 @@ translateY
 			</div>
 
 			<p class="auth-link">
-				Already have an account? <a href="login.jspl">Log in</a>
+				Already have an account? <a href="login.jsp">Log in</a>
 			</p>
 
 		</div>

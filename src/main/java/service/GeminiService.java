@@ -72,7 +72,7 @@ public class GeminiService {
 			AIRequest request = new AIRequest();
 
 			request.setPrompt(prompt);
-			request.setPreferredModel("gemini-2.5-flash");
+			request.setPreferredModel("gemini-3.8-flash");
 
 			AIResponse response = aiService.generate(request);
 

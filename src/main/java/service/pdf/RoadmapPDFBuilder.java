@@ -253,7 +253,7 @@ public class RoadmapPDFBuilder {
 				    color: #f3ede2;
 				    border-left: 5px solid var(--accent);
 				    font-family: Consolas, monospace;
-				    font-size: 8pt;
+				    font-size: 5pt !important;
 				    line-height: 1.6;
 				    white-space: pre-wrap;
 				    overflow-wrap: anywhere;
@@ -262,7 +262,7 @@ public class RoadmapPDFBuilder {
 				    break-inside: auto;
 				}
 
-				pre code { padding: 0; background: none; color: inherit; font-size: inherit; font-family: inherit; }
+				pre code { padding: 0; background: none; color: #000000; font-size: inherit; font-family: inherit; }
 
 				/* ==========================================================
 				   TABLES
